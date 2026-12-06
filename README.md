@@ -10,11 +10,12 @@
 |---|---|
 | Astro 工程 / TypeScript / Vite | ✅ 已初始化 |
 | 设计系统、布局、页头页脚、首页 | ✅ 已实现 |
-| 产品列表、3 个产品详情、关于、联系、404 | 🚧 按 `docs/PLAN.md` 实现中 |
-| SEO 基础设施（canonical / OG / JSON-LD / sitemap） | 🟡 基础已就绪，待逐页接入 |
-| robots.txt / llms.txt / 404 noindex | 🚧 待实现 |
-| 公网部署链接 | 🚧 待部署 |
-| OpenSpec 规格与变更 | ✅ 已初始化并完成规划工件 |
+| 产品列表、3 个产品详情、关于、联系、404 | ✅ 已实现（8 个 HTML 页面） |
+| SEO 基础设施（canonical / OG / JSON-LD / sitemap） | ✅ 已逐页接入 |
+| robots.txt / llms.txt / 404 noindex | ✅ 已实现 |
+| GEO 五维体检 | ✅ 80/100（B 级），P0/P1/P2 = 0 |
+| 公网部署链接 | 🚧 按需求暂缓，P4 部署变更待执行 |
+| OpenSpec 规格与变更 | ✅ 已归档，主规格已合并 |
 | AGENTS.md / README / 交付说明 | ✅ 已编写 |
 
 ## 技术栈
@@ -25,7 +26,7 @@
 - **原生 CSS**：CSS 变量 + Astro scoped styles；不加载外部字体
 - **`@astrojs/sitemap`**：生成 sitemap
 - **OpenSpec 2.3**：规格驱动变更管理
-- **Node.js ≥ 22.12**（推荐 22.22.1+ 或 24 LTS）
+- **Node.js 22.23.5**（见 `.nvmrc`；最低 22.22.1 以满足 sitemap 依赖）
 
 ## 本地运行
 
@@ -43,6 +44,9 @@ npm run check
 # 4. 生产构建 + 本地预览
 npm run build
 npm run preview
+
+# 5. 静态产物验收（链接 / 锚点 / metadata / JSON-LD / sitemap）
+npm run check:site
 ```
 
 > 本机若遇到 npm 缓存目录权限错误（`EACCES` / `_logs`），可显式指定可写缓存：
@@ -50,7 +54,21 @@ npm run preview
 
 ## 构建与部署
 
-站点是纯静态产物，`npm run build` 生成 `dist/`，可部署到 Cloudflare Pages、Netlify、Vercel 或任意静态托管。
+站点是纯静态产物，`npm run build` 生成 `dist/`，可部署到 Cloudflare Pages、Netlify、Vercel、VPS 或任意静态托管。
+
+### 部署到 VPS（Caddy + rsync，已备好脚本）
+
+VPS 上只需要 Caddy 提供静态文件服务，Node 只用于本机构建。完整手册见 [`deploy/README.md`](deploy/README.md)。
+
+```bash
+cp deploy/deploy.env.example deploy/deploy.env   # 填域名 + SSH 信息（该文件不提交）
+bash deploy/setup-vps.sh                         # 一次性：装 Caddy、建目录、写配置、自动 HTTPS
+bash deploy/deploy.sh                            # 每次发布：构建 → rsync → 线上校验
+```
+
+- `deploy/deploy.env` 已被 `.gitignore` 忽略，服务器地址与密钥路径不会入库。
+- 脚本会断言 canonical / sitemap 使用真实域名，并逐个路由做线上 200 校验、检查 404 与 HTTP→HTTPS 跳转。
+- 上一版保留在服务器 `/var/www/lanqi.prev`，可快速回滚。
 
 ```bash
 # 用真实公网地址构建；canonical / OG / sitemap 都会使用该地址
@@ -128,16 +146,25 @@ scripts/            # 可复现资产生成（OG 图等）
 
 详细规范见 [`AGENTS.md`](AGENTS.md)、[`docs/research/seo-aeo.md`](docs/research/seo-aeo.md)。
 
+## GEO 审计（dsh-plugin-geo-audit）
+
+本地静态预览地址 `http://127.0.0.1:4322/` 完成五维 GEO 体检：
+
+- 综合 **80/100（B 级）**；P0 / P1 / P2 均为 0
+- 抓取接入 99、RAG 切块 81、内容可引用度 69、实体图谱 62、多 AI 平台适配 84
+- 八项快速自检全部通过：11/11 爬虫放行、7/7 预渲染、7/7 sitemap 带 `lastmod`、真实 404、无移动吞内页
+- 已落地：sitemap lastmod、消除实体矛盾、产品级直答与 FAQ、内容更新日期、Organization 信任信号、颜色对比度修复
+
+报告：[Markdown](docs/geo/GEO-AUDIT-2026-12-06.md) · [HTML 可视化](docs/geo/GEO-AUDIT-2026-12-06.html)。正式公网部署后需用真实域名重新构建并复测。
+
 ## OpenSpec
 
 ```bash
-npx openspec list
-npx openspec status --change add-lanqi-fluid-website
-npx openspec validate add-lanqi-fluid-website --strict
-npx openspec archive add-lanqi-fluid-website   # 实现验收后
+npx openspec list --specs
+npx openspec validate --all --strict
 ```
 
-规划工件位于 `openspec/changes/add-lanqi-fluid-website/`：proposal、5 个能力规格、design、tasks。
+变更已归档到 `openspec/changes/archive/2026-12-06-add-lanqi-fluid-website/`，能力规格已合并到 `openspec/specs/`。后续新需求走新的 change。
 
 ## 使用的 AI 工具与协作方式
 
@@ -156,4 +183,8 @@ AI 生成的内容均以客户资料为准；发现资料冲突时不自行编�
 - [`docs/DELIVERY-NOTES.md`](docs/DELIVERY-NOTES.md)：资料冲突、素材缺口、部署与待确认事项
 - [`docs/research/seo-aeo.md`](docs/research/seo-aeo.md)：SEO / AEO 调研
 - [`docs/research/deployment.md`](docs/research/deployment.md)：部署路径验证
-- [`openspec/changes/add-lanqi-fluid-website/`](openspec/changes/add-lanqi-fluid-website/)：变更提案、规格、设计、任务
+- [`docs/GEO-AUDIT.md`](docs/GEO-AUDIT.md)：GEO 体检结论与整改记录
+- [`docs/geo/GEO-AUDIT-2026-12-06.md`](docs/geo/GEO-AUDIT-2026-12-06.md)：GEO 五维体检报告
+- [`docs/geo/GEO-AUDIT-2026-12-06.html`](docs/geo/GEO-AUDIT-2026-12-06.html)：GEO 可视化报告
+- [`openspec/specs/`](openspec/specs/)：已归档的能力规格
+- [`openspec/changes/archive/2026-12-06-add-lanqi-fluid-website/`](openspec/changes/archive/2026-12-06-add-lanqi-fluid-website/)：本次变更的提案、设计与任务

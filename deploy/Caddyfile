@@ -1,0 +1,33 @@
+# 澜启流体官网 · Caddy 配置模板
+# 由 deploy/bootstrap-vps.sh 自动替换 __SITE_ADDRESS__ / __TARGET_DIR__ 后写入 /etc/caddy/Caddyfile
+# __SITE_ADDRESS__ 取值为：
+#   - 域名（如 lanqi.com）→ Caddy 自动申请 Let's Encrypt 证书，HTTPS 生效
+#   - ":80"（仅 IP 模式）→ 只监听 HTTP 80 端口，无证书（临时/演示用）
+# 站点是纯静态产物（Astro build.format: 'directory'），不需要反向代理或 Node 运行时。
+
+__SITE_ADDRESS__ {
+	root * __TARGET_DIR__
+	encode zstd gzip
+
+	# 目录请求由 file_server 自动返回 index.html；
+	# 目录 URL 缺少尾斜杠时会 308 补斜杠，与 Astro trailingSlash: 'always' 一致。
+	file_server
+
+	# 带内容哈希的构建资源：长期强缓存
+	@hashed path /_astro/*
+	header @hashed Cache-Control "public, max-age=31536000, immutable"
+
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options SAMEORIGIN
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+	}
+
+	# 自定义 404：存在 /404.html 时返回真实 404 状态码，而不是 200
+	handle_errors {
+		@404 expression {http.error.status_code} == 404
+		rewrite @404 /404.html
+		file_server
+	}
+}

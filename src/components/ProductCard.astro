@@ -42,8 +42,8 @@ const models = product.models.rows.map((row) => row[0]).filter(Boolean);
           ))
         }
       </ul>
-      <a class="product-card__link" href="/#contact">
-        获取选型资料
+      <a class="product-card__link" href={`/products/${product.slug}/`}>
+        查看系列详情
         <Icon name="arrow-up-right" size={15} />
       </a>
     </div>

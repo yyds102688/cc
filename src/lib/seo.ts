@@ -33,6 +33,17 @@ export const organizationSchema = (siteUrl = DEFAULT_SITE_URL) => ({
   url: siteUrl,
   description: company.intro,
   foundingDate: String(company.establishedYear),
+  numberOfEmployees: {
+    '@type': 'QuantitativeValue',
+    value: 120,
+  },
+  award: ['国家高新技术企业（2019 年）', '江苏省专精特新中小企业'],
+  hasCredential: [
+    {
+      '@type': 'EducationalOccupationalCredential',
+      name: 'ISO 9001 质量管理体系认证',
+    },
+  ],
   address: {
     '@type': 'PostalAddress',
     streetAddress: company.streetAddress,
@@ -50,6 +61,40 @@ export const organizationSchema = (siteUrl = DEFAULT_SITE_URL) => ({
     '循环水智能加药系统',
     '超纯水系统',
   ],
+});
+
+export const webPageSchema = (
+  path: string,
+  name: string,
+  description: string,
+  siteUrl = DEFAULT_SITE_URL,
+) => ({
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  '@id': `${absoluteUrl(path, siteUrl)}#webpage`,
+  url: absoluteUrl(path, siteUrl),
+  name,
+  description,
+  dateModified: company.contentUpdatedAt,
+  inLanguage: 'zh-CN',
+  isPartOf: { '@id': `${siteUrl}/#website` },
+  about: { '@id': `${siteUrl}/#organization` },
+});
+
+export const itemListSchema = (
+  items: Array<{ name: string; path: string }>,
+  name: string,
+  siteUrl = DEFAULT_SITE_URL,
+) => ({
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name,
+  itemListElement: items.map((item, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: item.name,
+    url: absoluteUrl(item.path, siteUrl),
+  })),
 });
 
 export const websiteSchema = (siteUrl = DEFAULT_SITE_URL) => ({

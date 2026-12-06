@@ -1,0 +1,600 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import Icon from '@/components/Icon.astro';
+import PageHero from '@/components/PageHero.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import { applications, certifications, promises, stats } from '@/data/company';
+import { cases } from '@/data/cases';
+import { milestones } from '@/data/history';
+import { breadcrumbSchema } from '@/lib/seo';
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '关于我们' },
+];
+
+const jsonLd = [breadcrumbSchema(breadcrumbs.map((item) => ({ name: item.name, path: item.href ?? '/about/' })))];
+---
+
+<BaseLayout
+  title="关于我们｜苏州工业水处理设备制造商"
+  description="澜启流体设备（苏州）有限公司成立于 2012 年，位于苏州吴中，拥有 6000 平方米生产基地、40 余人研发团队与约 120 名员工，服务客户超过 800 家，获国家高新技术企业、ISO 9001 与江苏省专精特新认定。"
+  path="/about/"
+  jsonLd={jsonLd}
+>
+  <PageHero
+    kicker="关于我们"
+    title="把工业用水，当成一件长期负责的事"
+    description="澜启流体设备（苏州）有限公司是一家专注于工业水处理设备研发、制造与运维服务的国家高新技术企业。"
+    breadcrumbs={breadcrumbs}
+  >
+    <div class="hero-facts">
+      <span><strong>2012</strong> 注册成立</span>
+      <span><strong>6000㎡</strong> 生产基地</span>
+      <span><strong>800+</strong> 服务客户</span>
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container about-intro">
+      <div class="about-intro__copy" data-reveal>
+        <SectionHeading
+          kicker="公司简介"
+          title="从检测到运维，同一支团队负责"
+          description="我们不做“卖完即走”的设备生意。选型前先检测水质，交付后继续负责调试、巡检与耗材更换。"
+        />
+        <p>
+          公司拥有 6000 平方米生产基地和一支 40 余人的研发团队，现有员工约 120 人。
+          产品广泛应用于电子半导体、食品饮料、制药、电镀和中央空调循环水等领域，
+          服务客户超过 800 家。
+        </p>
+        <p>
+          澜启流体始终坚持「让每一滴工业用水都被认真对待」的理念，
+          为客户提供从水质检测、方案设计、设备制造到安装调试、长期运维的一站式服务。
+        </p>
+
+        <ul class="about-intro__points">
+          <li><Icon name="check" size={15} /> 国家高新技术企业（2019 年获评）</li>
+          <li><Icon name="check" size={15} /> ISO 9001 质量管理体系认证</li>
+          <li><Icon name="check" size={15} /> 江苏省专精特新中小企业</li>
+          <li><Icon name="check" size={15} /> 实用新型专利 23 项，发明专利 4 项</li>
+        </ul>
+      </div>
+
+      <div class="about-panel" data-reveal>
+        <span class="about-panel__kicker">SINCE 2012 · SUZHOU</span>
+        <div class="about-panel__number">
+          <strong>6000</strong><span>㎡</span>
+        </div>
+        <p class="about-panel__label">吴中新生产基地 · 2021 年投产</p>
+
+        <div class="about-panel__stats">
+          {
+            stats.slice(1).map((stat) => (
+              <div>
+                <strong>{stat.value}</strong>
+                <span>{stat.label}</span>
+              </div>
+            ))
+          }
+        </div>
+
+        <div class="about-panel__chips">
+          {applications.map((application) => <span>{application}</span>)}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--soft">
+    <div class="container">
+      <SectionHeading
+        kicker="发展历程"
+        title="从第一台软水设备，到 800+ 客户现场"
+        description="以下节点来自客户提供的企业资料。2012 年为公司注册成立年份。"
+      />
+
+      <ol class="history">
+        {
+          milestones.map((milestone, index) => (
+            <li data-reveal>
+              <span class="history__index" aria-hidden="true">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <time>{milestone.year}</time>
+              <p>{milestone.event}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <SectionHeading
+        kicker="资质与荣誉"
+        title="用可核验的资质，支撑每一条承诺"
+        description="客户资料提供的资质与专利信息；证书编号与有效期待客户补充。"
+      />
+
+      <div class="cert-grid">
+        {
+          certifications.map((certification) => (
+            <article class="cert-card" data-reveal>
+              <span class="cert-card__icon">
+                <Icon name="award" size={22} />
+              </span>
+              {'year' in certification && certification.year && (
+                <span class="cert-card__year">{certification.year}</span>
+              )}
+              <h3>{certification.title}</h3>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--soft">
+    <div class="container">
+      <SectionHeading
+        kicker="典型案例"
+        title="在真实工况里，把参数变成稳定运行"
+        description="以下客户名称经客户同意后使用化名，项目数据来自现场运行记录。"
+      />
+
+      <div class="case-grid">
+        {
+          cases.map((item, index) => (
+            <article class="case-card" data-reveal>
+              <div class="case-card__meta">
+                <span>{item.industry}</span>
+                <span>{item.location}</span>
+              </div>
+              <span class="case-card__index" aria-hidden="true">
+                0{index + 1}
+              </span>
+              <h3>{item.title}</h3>
+              <p class="case-card__solution">{item.solution}</p>
+              <p class="case-card__result">
+                <Icon name="chart" size={16} />
+                {item.result}
+              </p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container promise-grid">
+      <div data-reveal>
+        <SectionHeading
+          kicker="服务承诺"
+          title="设备交付之后，服务才刚开始"
+          description="以下承诺来自客户资料；具体响应范围与合同条款以双方约定为准。"
+        />
+      </div>
+
+      <ul class="promise-list">
+        {
+          promises.map((promise, index) => (
+            <li data-reveal>
+              <span class="promise-list__index" aria-hidden="true">
+                0{index + 1}
+              </span>
+              <Icon name="check" size={16} />
+              <span>{promise}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <CtaBand
+    title="想先看看设备，还是先聊聊水质？"
+    description="江浙沪地区可预约免费上门水质检测与方案设计；其他地区可先做远程需求评估。"
+    primaryHref="/contact/"
+    primaryLabel="联系澜启"
+    secondaryHref="/products/"
+    secondaryLabel="查看产品"
+  />
+</BaseLayout>
+
+<style>
+  .hero-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.8rem;
+  }
+
+  .hero-facts span {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.3rem;
+    padding: 0.42rem 0.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    color: rgba(255, 255, 255, 0.62);
+    background: rgba(255, 255, 255, 0.05);
+    font-size: 0.7rem;
+  }
+
+  .hero-facts strong {
+    color: #fff;
+    font-size: 0.78rem;
+  }
+
+  .about-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: center;
+  }
+
+  .about-intro__copy p {
+    margin: 1rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.95;
+  }
+
+  .about-intro__points {
+    display: grid;
+    gap: 0.55rem;
+    margin: 1.4rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .about-intro__points li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--ink-soft);
+    font-size: 0.82rem;
+  }
+
+  .about-intro__points :global(svg) {
+    color: var(--teal-600);
+  }
+
+  .about-panel {
+    position: relative;
+    overflow: hidden;
+    padding: 1.8rem;
+    border-radius: 1.5rem;
+    color: #fff;
+    background:
+      radial-gradient(600px 420px at 90% 8%, rgba(59, 168, 224, 0.35), transparent 55%),
+      linear-gradient(150deg, #0b3d91, #051632 78%);
+    box-shadow: var(--shadow-md);
+  }
+
+  .about-panel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: linear-gradient(to bottom, #000, transparent 80%);
+  }
+
+  .about-panel > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .about-panel__kicker {
+    color: var(--blue-300);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+  }
+
+  .about-panel__number {
+    margin-top: 1.6rem;
+    line-height: 0.9;
+  }
+
+  .about-panel__number strong {
+    font-size: clamp(4.5rem, 8vw, 6.8rem);
+    font-weight: 700;
+    letter-spacing: -0.06em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .about-panel__number span {
+    color: var(--blue-300);
+    font-size: 1.5rem;
+    font-weight: 600;
+  }
+
+  .about-panel__label {
+    margin: 0.7rem 0 0;
+    color: rgba(255, 255, 255, 0.42);
+    font-size: 0.68rem;
+  }
+
+  .about-panel__stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    margin-top: 1.7rem;
+    padding-block: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .about-panel__stats strong {
+    display: block;
+    font-size: 1.2rem;
+  }
+
+  .about-panel__stats span {
+    display: block;
+    margin-top: 0.15rem;
+    color: rgba(255, 255, 255, 0.42);
+    font-size: 0.62rem;
+  }
+
+  .about-panel__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 1.2rem;
+  }
+
+  .about-panel__chips span {
+    padding: 0.25rem 0.5rem;
+    border: 1px solid rgba(143, 211, 244, 0.18);
+    border-radius: 999px;
+    color: rgba(255, 255, 255, 0.56);
+    font-size: 0.6rem;
+  }
+
+  .history {
+    position: relative;
+    display: grid;
+    gap: 0;
+    margin: 2.4rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .history li {
+    display: grid;
+    grid-template-columns: 3rem 5rem minmax(0, 1fr);
+    gap: 1rem;
+    padding: 1rem 0;
+    border-top: 1px solid var(--line);
+    align-items: baseline;
+  }
+
+  .history li:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .history__index {
+    color: var(--blue-600);
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-weight: 700;
+  }
+
+  .history time {
+    color: var(--navy-800);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  .history p {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 0.88rem;
+  }
+
+  .cert-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.8rem;
+    margin-top: 2.4rem;
+  }
+
+  .cert-card {
+    position: relative;
+    padding: 1.3rem 1.2rem;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: #fff;
+  }
+
+  .cert-card__icon {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.7rem;
+    color: var(--navy-800);
+    background: var(--surface-strong);
+  }
+
+  .cert-card__year {
+    position: absolute;
+    top: 1.2rem;
+    right: 1rem;
+    color: var(--muted-light);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+  }
+
+  .cert-card h3 {
+    margin: 1rem 0 0;
+    color: var(--navy-900);
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.6;
+  }
+
+  .case-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.1rem;
+    margin-top: 2.4rem;
+  }
+
+  .case-card {
+    position: relative;
+    overflow: hidden;
+    padding: 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: 1.2rem;
+    background: #fff;
+  }
+
+  .case-card__meta {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--muted-light);
+    font-size: 0.66rem;
+  }
+
+  .case-card__meta span:first-child {
+    padding: 0.22rem 0.5rem;
+    border-radius: 0.35rem;
+    color: var(--blue-600);
+    background: rgba(59, 168, 224, 0.09);
+    font-weight: 600;
+  }
+
+  .case-card__meta span:last-child::before {
+    content: '· ';
+  }
+
+  .case-card__index {
+    position: absolute;
+    top: 1rem;
+    right: 1.2rem;
+    color: rgba(11, 61, 145, 0.07);
+    font-size: 2.2rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .case-card h3 {
+    margin: 1.2rem 0 0;
+    color: var(--navy-900);
+    font-size: 1rem;
+  }
+
+  .case-card__solution {
+    margin: 0.65rem 0 0;
+    color: var(--muted);
+    font-size: 0.8rem;
+    line-height: 1.8;
+  }
+
+  .case-card__result {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 1.1rem 0 0;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--line);
+    color: var(--navy-800);
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  .case-card__result :global(svg) {
+    color: var(--teal-600);
+  }
+
+  .promise-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: start;
+  }
+
+  .promise-list {
+    display: grid;
+    gap: 0.7rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .promise-list li {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.8rem;
+    background: #fff;
+    color: var(--ink-soft);
+    font-size: 0.84rem;
+  }
+
+  .promise-list__index {
+    color: var(--blue-600);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 700;
+  }
+
+  .promise-list :global(svg) {
+    flex: none;
+    color: var(--teal-600);
+  }
+
+  @media (max-width: 1080px) {
+    .cert-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 960px) {
+    .about-intro,
+    .promise-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .case-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .history li {
+      grid-template-columns: 2.5rem 4rem minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 680px) {
+    .cert-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .about-panel {
+      padding: 1.4rem;
+    }
+
+    .history li {
+      grid-template-columns: 2.2rem minmax(0, 1fr);
+    }
+
+    .history p {
+      grid-column: 2;
+      margin-top: 0.2rem;
+    }
+  }
+</style>

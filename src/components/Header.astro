@@ -3,6 +3,10 @@ import { company } from '@/data/company';
 import { navItems } from '@/data/navigation';
 import Icon from './Icon.astro';
 import Logo from './Logo.astro';
+
+const pathname = Astro.url.pathname;
+const isActive = (href: string) =>
+  href.startsWith('/#') ? pathname === '/' : pathname === href || pathname.startsWith(href);
 ---
 
 <div class="topbar">
@@ -30,12 +34,17 @@ import Logo from './Logo.astro';
         {
           navItems.map((item) => (
             <li>
-              <a href={item.href}>{item.label}</a>
+              <a
+                href={item.href}
+                aria-current={isActive(item.href) ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
             </li>
           ))
         }
       </ul>
-      <a class="button button--primary site-nav__cta" href="/#contact">
+      <a class="button button--primary site-nav__cta" href="/contact/">
         免费选型
         <Icon name="arrow-right" size={16} />
       </a>
@@ -181,6 +190,21 @@ import Logo from './Logo.astro';
 
   .site-nav a:hover {
     color: var(--navy-800);
+  }
+
+  .site-nav a[aria-current='page'] {
+    color: var(--navy-800);
+    font-weight: 700;
+  }
+
+  .site-nav a[aria-current='page']::after {
+    content: '';
+    display: block;
+    width: 1.1rem;
+    height: 2px;
+    margin: 0.35rem auto 0;
+    border-radius: 999px;
+    background: var(--blue-500);
   }
 
   .site-nav__cta {

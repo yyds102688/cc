@@ -4,6 +4,7 @@ import {
   DEFAULT_SITE_URL,
   absoluteUrl,
   organizationSchema,
+  webPageSchema,
   websiteSchema,
 } from '@/lib/seo';
 import Footer from '@/components/Footer.astro';
@@ -40,6 +41,7 @@ const pageTitle = title
 const structuredData = [
   organizationSchema(siteUrl),
   websiteSchema(siteUrl),
+  webPageSchema(canonicalPath, pageTitle, description, siteUrl),
   ...jsonLd,
 ]
   .map((item) => JSON.stringify(item).replace(/</g, '\\u003c'))
@@ -55,7 +57,7 @@ const structuredData = [
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <meta name="robots" content={noindex ? 'noindex,nofollow' : 'index,follow,max-image-preview:large'} />
+    <meta name="robots" content={noindex ? 'noindex,follow' : 'index,follow,max-image-preview:large'} />
     <meta name="author" content={company.legalName} />
     <meta name="theme-color" content="#0B3D91" />
     <meta name="format-detection" content="telephone=no" />

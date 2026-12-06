@@ -1,0 +1,122 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Icon from '@/components/Icon.astro';
+import { company } from '@/data/company';
+---
+
+<BaseLayout
+  title="页面未找到"
+  description="您访问的页面不存在，请返回澜启流体首页或浏览产品中心。"
+  path="/404/"
+  noindex
+>
+  <section class="not-found">
+    <div class="not-found__grid" aria-hidden="true"></div>
+    <div class="container not-found__inner">
+      <p class="not-found__code">404</p>
+      <p class="eyebrow eyebrow--light">PAGE NOT FOUND</p>
+      <h1>这个页面没有被找到</h1>
+      <p class="not-found__lead">
+        可能是链接已失效，或地址输入有误。你可以返回首页，或直接查看三个产品系列。
+      </p>
+
+      <div class="not-found__actions">
+        <a class="button button--light" href="/">
+          返回首页
+          <Icon name="arrow-right" size={16} />
+        </a>
+        <a class="button button--ghost-light" href="/products/">
+          查看产品中心
+        </a>
+      </div>
+
+      <p class="not-found__contact">
+        需要帮助？拨打
+        <a href={`tel:${company.salesHotline.replace(/\s/g, '')}`}>{company.salesHotline}</a>
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 64vh;
+    overflow: hidden;
+    color: #fff;
+    background:
+      radial-gradient(900px 500px at 80% 0%, rgba(59, 168, 224, 0.28), transparent 62%),
+      linear-gradient(155deg, #04122b 0%, #082e66 58%, #051632 100%);
+  }
+
+  .not-found__grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(80% 80% at 50% 40%, #000 20%, transparent 80%);
+  }
+
+  .not-found__inner {
+    position: relative;
+    z-index: 1;
+    max-width: 44rem;
+    padding-block: 5rem;
+  }
+
+  .not-found__code {
+    margin: 0;
+    color: rgba(143, 211, 244, 0.18);
+    font-size: clamp(7rem, 18vw, 14rem);
+    font-weight: 700;
+    letter-spacing: -0.08em;
+    line-height: 0.8;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .not-found__inner .eyebrow {
+    margin-top: 2.2rem;
+  }
+
+  .not-found h1 {
+    margin: 1rem 0 0;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+  }
+
+  .not-found__lead {
+    max-width: 34rem;
+    margin: 1rem 0 0;
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 0.92rem;
+    line-height: 1.9;
+  }
+
+  .not-found__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    margin-top: 1.8rem;
+  }
+
+  .not-found__contact {
+    margin: 1.5rem 0 0;
+    color: rgba(255, 255, 255, 0.42);
+    font-size: 0.76rem;
+  }
+
+  .not-found__contact a {
+    color: var(--blue-300);
+    text-decoration: none;
+  }
+
+  .not-found__contact a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+</style>

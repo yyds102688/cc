@@ -16,6 +16,9 @@ yarn-error.log*
 .env.*
 !.env.example
 
+# deployment credentials (域名 / SSH / 私钥路径)
+deploy/deploy.env
+
 # editor / OS
 .DS_Store
 .vscode/*

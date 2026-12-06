@@ -1,0 +1,320 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import Icon from '@/components/Icon.astro';
+import PageHero from '@/components/PageHero.astro';
+import ProductCard from '@/components/ProductCard.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import { products } from '@/data/products';
+import { breadcrumbSchema, itemListSchema } from '@/lib/seo';
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '产品中心' },
+];
+
+const jsonLd = [
+  breadcrumbSchema(breadcrumbs.map((item) => ({ name: item.name, path: item.href ?? '/products/' }))),
+  itemListSchema(
+    products.map((product) => ({
+      name: `${product.series} ${product.name}`,
+      path: `/products/${product.slug}/`,
+    })),
+    '澜启流体工业水处理设备产品系列',
+  ),
+];
+
+const selectionSteps = [
+  {
+    icon: 'flask' as const,
+    title: '检测进水水质',
+    description: '确认硬度、电导率、pH、悬浮物与用水标准，避免只看设备参数选型。',
+  },
+  {
+    icon: 'gauge' as const,
+    title: '确定用水标准',
+    description: '锅炉补给、电子清洗、制药配液或循环冷却，不同用途对应不同工艺组合。',
+  },
+  {
+    icon: 'layers' as const,
+    title: '组合设备方案',
+    description: '软化、反渗透、EDI、加药按需组合，给出运行成本与运维方式。',
+  },
+];
+---
+
+<BaseLayout
+  title="产品中心｜工业水处理设备三大系列"
+  description="澜启流体三大产品系列：LQ-S 全自动软水设备、LQ-RO 反渗透纯水设备、LQ-D 智能加药系统，覆盖工业锅炉补给水、电子清洗、制药配液与中央空调循环水场景。"
+  path="/products/"
+  jsonLd={jsonLd}
+>
+  <PageHero
+    kicker="产品中心"
+    title="三条产品线：软化、纯水、循环水加药"
+    description="先看水质与用水标准，再决定设备组合。LQ-S 解决结垢，LQ-RO 制备纯水，LQ-D 管好循环水加药。"
+    breadcrumbs={breadcrumbs}
+  >
+    <div class="hero-actions">
+      <a class="button button--light" href="/contact/">
+        获取选型建议
+        <Icon name="arrow-right" size={16} />
+      </a>
+      <a class="button button--ghost-light" href="#selection">
+        查看选型路径
+      </a>
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container">
+      <SectionHeading
+        kicker="产品系列"
+        title="按用途选系列，按水量选型号"
+        description="三个系列可以单独使用，也可以组合成完整水处理系统。型号参数来自客户资料，具体配置以选型方案为准。"
+      />
+
+      <div class="products-grid">
+        {products.map((product) => <ProductCard product={product} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--soft" id="selection">
+    <div class="container">
+      <div class="selection__head">
+        <SectionHeading
+          kicker="选型路径"
+          title="不先卖设备，先把水质和用途问清楚"
+          description="同样叫“纯水”，电子清洗、制药配液和锅炉补给的标准并不一样。"
+        />
+        <span class="selection__note">江浙沪可预约免费上门检测</span>
+      </div>
+
+      <div class="selection__grid">
+        {
+          selectionSteps.map((step, index) => (
+            <article class="selection-step" data-reveal>
+              <span class="selection-step__index" aria-hidden="true">
+                0{index + 1}
+              </span>
+              <span class="selection-step__icon">
+                <Icon name={step.icon} size={22} />
+              </span>
+              <h3>{step.title}</h3>
+              <p>{step.description}</p>
+            </article>
+          ))
+        }
+      </div>
+
+      <div class="quick-table" data-reveal>
+        <table>
+          <caption>选型速查：先判断核心诉求，再进入对应系列</caption>
+          <thead>
+            <tr>
+              <th scope="col">核心诉求</th>
+              <th scope="col">推荐系列</th>
+              <th scope="col">典型场景</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">降低硬度、防止结垢</th>
+              <td><a href="/products/lq-s/">LQ-S 全自动软水设备</a></td>
+              <td>工业锅炉补给水、中央空调循环水、洗涤用水</td>
+            </tr>
+            <tr>
+              <th scope="row">去除溶解性盐类、制备纯水</th>
+              <td><a href="/products/lq-ro/">LQ-RO 反渗透纯水设备</a></td>
+              <td>电子元件清洗、制药配液、食品饮料生产、实验室</td>
+            </tr>
+            <tr>
+              <th scope="row">循环水自动加药、远程监控</th>
+              <td><a href="/products/lq-d/">LQ-D 智能加药系统</a></td>
+              <td>中央空调冷却水、工业循环冷却水系统</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand
+    title="不确定选哪一款？把水质报告发给我们"
+    description="提供进水水质、用水标准与现场工况，我们给出组合方案、型号建议与运行成本测算。"
+    primaryHref="/contact/"
+    primaryLabel="联系工程师"
+    secondaryHref="/about/"
+    secondaryLabel="了解澜启"
+  />
+</BaseLayout>
+
+<style>
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.8rem;
+  }
+
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.3rem;
+    margin-top: 2.6rem;
+  }
+
+  .selection__head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+
+  .selection__note {
+    flex: none;
+    padding: 0.4rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--muted);
+    background: var(--surface);
+    font-size: 0.7rem;
+  }
+
+  .selection__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 2.2rem;
+  }
+
+  .selection-step {
+    position: relative;
+    padding: 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: 1.2rem;
+    background: #fff;
+  }
+
+  .selection-step__index {
+    position: absolute;
+    top: 1rem;
+    right: 1.2rem;
+    color: rgba(11, 61, 145, 0.08);
+    font-size: 2.4rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .selection-step__icon {
+    display: grid;
+    place-items: center;
+    width: 2.9rem;
+    height: 2.9rem;
+    border: 1px solid var(--line);
+    border-radius: 0.85rem;
+    color: var(--navy-800);
+    background: linear-gradient(145deg, var(--surface-strong), #fff);
+  }
+
+  .selection-step h3 {
+    margin: 1.1rem 0 0;
+    color: var(--navy-900);
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .selection-step p {
+    margin: 0.6rem 0 0;
+    color: var(--muted);
+    font-size: 0.84rem;
+    line-height: 1.8;
+  }
+
+  .quick-table {
+    overflow-x: auto;
+    margin-top: 1.3rem;
+    border: 1px solid var(--line);
+    border-radius: 1.1rem;
+    background: #fff;
+  }
+
+  .quick-table table {
+    width: 100%;
+    min-width: 640px;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+
+  .quick-table caption {
+    padding: 1rem 1.25rem 0.9rem;
+    color: var(--navy-900);
+    text-align: left;
+    font-weight: 700;
+  }
+
+  .quick-table th,
+  .quick-table td {
+    padding: 0.8rem 1.25rem;
+    border-top: 1px solid var(--line);
+    text-align: left;
+  }
+
+  .quick-table thead th {
+    color: var(--muted);
+    background: var(--surface);
+    font-size: 0.7rem;
+    font-weight: 600;
+  }
+
+  .quick-table tbody th {
+    color: var(--navy-900);
+    font-weight: 600;
+  }
+
+  .quick-table td {
+    color: var(--muted);
+  }
+
+  .quick-table a {
+    color: var(--navy-800);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .quick-table a:hover {
+    color: var(--blue-600);
+  }
+
+  @media (max-width: 1080px) {
+    .products-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .products-grid > :last-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 960px) {
+    .selection__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .selection__head {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .products-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .products-grid > :last-child {
+      grid-column: auto;
+    }
+  }
+</style>

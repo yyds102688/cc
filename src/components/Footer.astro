@@ -42,7 +42,7 @@ const year = new Date().getFullYear();
           {
             products.map((product) => (
               <li>
-                <a href="/#products">
+                <a href={`/products/${product.slug}/`}>
                   {product.series} {product.name}
                 </a>
               </li>
@@ -76,6 +76,7 @@ const year = new Date().getFullYear();
 
     <div class="site-footer__bottom">
       <p>© {year} {company.legalName}. All rights reserved.</p>
+      <p>内容更新：{company.contentUpdatedAt}</p>
       <p class="site-footer__demo">
         本站为面试演示项目，企业信息为虚构，域名使用保留后缀
         <code>.example</code>。

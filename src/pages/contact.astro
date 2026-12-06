@@ -1,0 +1,502 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import Icon from '@/components/Icon.astro';
+import PageHero from '@/components/PageHero.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import { company, promises } from '@/data/company';
+import { faqs } from '@/data/faqs';
+import { breadcrumbSchema, faqSchema } from '@/lib/seo';
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '联系我们' },
+];
+
+const jsonLd = [
+  breadcrumbSchema(breadcrumbs.map((item) => ({ name: item.name, path: item.href ?? '/contact/' }))),
+  faqSchema(faqs),
+];
+
+const phoneHref = `tel:${company.salesHotline.replace(/\s/g, '')}`;
+const serviceHref = `tel:${company.serviceHotline.replace(/\s/g, '')}`;
+---
+
+<BaseLayout
+  title="联系我们｜工业水处理设备选型与运维咨询"
+  description="联系澜启流体设备（苏州）有限公司：地址江苏省苏州市吴中区示例路 88 号，销售热线 0512-6000 1234，服务热线 400-000-0000，邮箱 sales@lanqi-fluid.example。提供设备选型、方案设计与运维咨询。"
+  path="/contact/"
+  jsonLd={jsonLd}
+>
+  <PageHero
+    kicker="联系我们"
+    title="先了解现场，再给方案"
+    description="告诉我们行业、用水标准与进水水质。江浙沪地区可预约免费上门检测，其他地区先做远程需求评估。"
+    breadcrumbs={breadcrumbs}
+  >
+    <div class="hero-actions">
+      <a class="button button--light" href={phoneHref}>
+        <Icon name="phone" size={16} />
+        销售热线
+      </a>
+      <a class="button button--ghost-light" href={`mailto:${company.email}`}>
+        <Icon name="mail" size={16} />
+        发送需求
+      </a>
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container contact-layout">
+      <div class="contact-main" data-reveal>
+        <SectionHeading
+          kicker="联系方式"
+          title="工作日可直接联系工程师"
+          description="设备选型、方案设计、售后运维与到访咨询，按以下方式联系。"
+        />
+
+        <ul class="contact-list">
+          <li>
+            <span class="contact-list__icon"><Icon name="phone" size={18} /></span>
+            <div>
+              <small>销售热线</small>
+              <a href={phoneHref}>{company.salesHotline}</a>
+            </div>
+          </li>
+          <li>
+            <span class="contact-list__icon"><Icon name="clock" size={18} /></span>
+            <div>
+              <small>服务热线</small>
+              <a href={serviceHref}>{company.serviceHotline}</a>
+            </div>
+          </li>
+          <li>
+            <span class="contact-list__icon"><Icon name="mail" size={18} /></span>
+            <div>
+              <small>邮箱</small>
+              <a href={`mailto:${company.email}`}>{company.email}</a>
+            </div>
+          </li>
+          <li>
+            <span class="contact-list__icon"><Icon name="pin" size={18} /></span>
+            <div>
+              <small>地址</small>
+              <strong>{company.address}</strong>
+            </div>
+          </li>
+          <li>
+            <span class="contact-list__icon"><Icon name="clock" size={18} /></span>
+            <div>
+              <small>工作时间</small>
+              <strong>{company.businessHours}</strong>
+            </div>
+          </li>
+          <li>
+            <span class="contact-list__icon"><Icon name="spark" size={18} /></span>
+            <div>
+              <small>微信公众号</small>
+              <strong>{company.wechat}</strong>
+            </div>
+          </li>
+        </ul>
+
+        <p class="contact-main__sales">
+          销售联系人：{company.salesContact} · {company.salesContactPhone}
+        </p>
+      </div>
+
+      <aside class="prepare-card" data-reveal>
+        <span class="prepare-card__kicker">建议先准备</span>
+        <h2>让第一次沟通更有效</h2>
+        <ul>
+          <li><Icon name="check" size={15} /> 所在行业与用水用途</li>
+          <li><Icon name="check" size={15} /> 进水水质报告或主要指标</li>
+          <li><Icon name="check" size={15} /> 目标用水标准与水量</li>
+          <li><Icon name="check" size={15} /> 现场空间、电源与安装条件</li>
+        </ul>
+        <p>
+          没有水质报告也可以联系。江浙沪地区可预约免费上门检测，
+          我们会带着检测设备到场。
+        </p>
+        <a class="button button--primary button--block" href={phoneHref}>
+          <Icon name="phone" size={16} />
+          直接电话沟通
+        </a>
+        <a class="prepare-card__mail" href={`mailto:${company.email}`}>
+          <Icon name="mail" size={15} />
+          {company.email}
+        </a>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section--soft">
+    <div class="container">
+      <div class="service-head">
+        <SectionHeading
+          kicker="服务承诺"
+          title="质保、响应与运维，写进合同"
+          description="以下承诺来自客户资料，具体条款以双方合同约定为准。"
+        />
+        <span class="service-area">
+          <Icon name="pin" size={14} />
+          {company.serviceAreas}
+        </span>
+      </div>
+
+      <div class="promise-grid">
+        {
+          promises.map((promise, index) => (
+            <article class="promise-card" data-reveal>
+              <span class="promise-card__index" aria-hidden="true">
+                0{index + 1}
+              </span>
+              <Icon name="shield" size={20} />
+              <p>{promise}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container faq-layout">
+      <div class="faq-aside" data-reveal>
+        <SectionHeading
+          kicker="常见问题"
+          title="选型之前，先把这些问题聊清楚"
+          description="关于软水与纯水的区别、反渗透膜更换、服务地区和试用政策。"
+        />
+        <a class="button button--ghost" href={`mailto:${company.email}`}>
+          还有其他问题
+          <Icon name="arrow-right" size={16} />
+        </a>
+      </div>
+
+      <div class="faq-list">
+        {
+          faqs.map((faq, index) => (
+            <details class="faq-item" open={index === 0} data-reveal>
+              <summary>
+                <span>{faq.question}</span>
+                <Icon name="chevron-down" size={18} class="faq-item__icon" />
+              </summary>
+              <div class="faq-item__answer">
+                <p>{faq.answer}</p>
+              </div>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <CtaBand
+    title="需要一份针对现场的设备方案？"
+    description="提供行业、水量与水质指标，我们给出设备组合、型号建议与运行成本测算。"
+    primaryHref={phoneHref}
+    primaryLabel="拨打销售热线"
+    secondaryHref={`mailto:${company.email}`}
+    secondaryLabel="发送邮件"
+  />
+</BaseLayout>
+
+<style>
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    margin-top: 1.8rem;
+  }
+
+  .contact-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: start;
+  }
+
+  .contact-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem;
+    margin: 2rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .contact-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.9rem;
+    background: #fff;
+  }
+
+  .contact-list__icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 0.6rem;
+    color: var(--blue-600);
+    background: var(--surface-strong);
+  }
+
+  .contact-list small {
+    display: block;
+    color: var(--muted-light);
+    font-size: 0.64rem;
+  }
+
+  .contact-list a,
+  .contact-list strong {
+    display: block;
+    margin-top: 0.2rem;
+    color: var(--navy-900);
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.6;
+    text-decoration: none;
+  }
+
+  .contact-list a:hover {
+    color: var(--blue-600);
+  }
+
+  .contact-main__sales {
+    margin: 1.2rem 0 0;
+    color: var(--muted);
+    font-size: 0.76rem;
+  }
+
+  .prepare-card {
+    position: sticky;
+    top: 7rem;
+    padding: 1.6rem;
+    border: 1px solid var(--line);
+    border-radius: 1.3rem;
+    background:
+      radial-gradient(400px 240px at 100% 0%, rgba(59, 168, 224, 0.12), transparent 65%),
+      #fff;
+    box-shadow: var(--shadow-md);
+  }
+
+  .prepare-card__kicker {
+    color: var(--blue-600);
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+  }
+
+  .prepare-card h2 {
+    margin: 0.5rem 0 0;
+    color: var(--navy-900);
+    font-size: 1.3rem;
+  }
+
+  .prepare-card ul {
+    display: grid;
+    gap: 0.55rem;
+    margin: 1.2rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .prepare-card li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--ink-soft);
+    font-size: 0.82rem;
+  }
+
+  .prepare-card li :global(svg) {
+    color: var(--teal-600);
+  }
+
+  .prepare-card > p {
+    margin: 1.1rem 0 0;
+    color: var(--muted);
+    font-size: 0.78rem;
+    line-height: 1.8;
+  }
+
+  .prepare-card .button {
+    margin-top: 1.2rem;
+    min-height: 2.7rem;
+    font-size: 0.82rem;
+  }
+
+  .prepare-card__mail {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    margin-top: 0.9rem;
+    color: var(--muted);
+    font-size: 0.72rem;
+    text-decoration: none;
+  }
+
+  .prepare-card__mail:hover {
+    color: var(--blue-600);
+  }
+
+  .service-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+
+  .service-area {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.35rem;
+    max-width: 20rem;
+    padding: 0.45rem 0.7rem;
+    border: 1px solid var(--line);
+    border-radius: 0.6rem;
+    color: var(--muted);
+    background: #fff;
+    font-size: 0.68rem;
+    line-height: 1.5;
+  }
+
+  .service-area :global(svg) {
+    flex: none;
+    color: var(--blue-600);
+  }
+
+  .promise-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.8rem;
+    margin-top: 2.2rem;
+  }
+
+  .promise-card {
+    position: relative;
+    padding: 1.3rem;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: #fff;
+  }
+
+  .promise-card__index {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    color: rgba(11, 61, 145, 0.08);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+
+  .promise-card :global(svg) {
+    color: var(--blue-600);
+  }
+
+  .promise-card p {
+    margin: 0.8rem 0 0;
+    color: var(--ink-soft);
+    font-size: 0.8rem;
+    line-height: 1.7;
+  }
+
+  .faq-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: start;
+  }
+
+  .faq-list {
+    display: grid;
+    gap: 0.7rem;
+  }
+
+  .faq-item {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 0.95rem;
+    background: #fff;
+  }
+
+  .faq-item[open] {
+    border-color: var(--blue-300);
+  }
+
+  .faq-item summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.1rem 1.25rem;
+    color: var(--navy-900);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-item__icon {
+    flex: none;
+    color: var(--muted);
+    transition: transform 200ms var(--ease-out);
+  }
+
+  .faq-item[open] .faq-item__icon {
+    transform: rotate(180deg);
+    color: var(--blue-600);
+  }
+
+  .faq-item__answer {
+    padding: 0 1.25rem 1.15rem;
+  }
+
+  .faq-item__answer p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+    line-height: 1.9;
+  }
+
+  @media (max-width: 960px) {
+    .contact-layout,
+    .faq-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .prepare-card {
+      position: static;
+    }
+
+    .service-head {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .promise-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 680px) {
+    .contact-list,
+    .promise-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

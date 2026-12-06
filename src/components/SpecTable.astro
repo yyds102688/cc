@@ -1,0 +1,110 @@
+---
+import type { ProductModelTable } from '@/data/products';
+
+interface Props {
+  models: ProductModelTable;
+  series: string;
+}
+
+const { models, series } = Astro.props;
+---
+
+<div class="table-wrap">
+  <table class="spec-table">
+    <caption>
+      <span>{models.caption}</span>
+      <small>数据来源：澜启流体产品资料 · 具体配置以选型方案为准</small>
+    </caption>
+    <thead>
+      <tr>
+        {models.columns.map((column) => <th scope="col">{column}</th>)}
+      </tr>
+    </thead>
+    <tbody>
+      {
+        models.rows.map((row) => (
+          <tr>
+            {row.map((cell, index) =>
+              index === 0 ? <th scope="row">{cell}</th> : <td>{cell}</td>,
+            )}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<p class="table-hint">表格可横向滑动查看完整参数 · {series} 系列</p>
+
+<style>
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 1.1rem;
+    background: #fff;
+    box-shadow: var(--shadow-sm);
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .spec-table {
+    width: 100%;
+    min-width: 680px;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+  }
+
+  .spec-table caption {
+    padding: 1.1rem 1.25rem 0.9rem;
+    text-align: left;
+  }
+
+  .spec-table caption span {
+    display: block;
+    color: var(--navy-900);
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+
+  .spec-table caption small {
+    display: block;
+    margin-top: 0.25rem;
+    color: var(--muted-light);
+    font-size: 0.67rem;
+    font-weight: 400;
+  }
+
+  .spec-table th,
+  .spec-table td {
+    padding: 0.85rem 1.25rem;
+    border-top: 1px solid var(--line);
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  .spec-table thead th {
+    color: var(--muted);
+    background: var(--surface);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  .spec-table tbody th {
+    color: var(--navy-900);
+    font-weight: 700;
+  }
+
+  .spec-table tbody td {
+    color: var(--ink-soft);
+  }
+
+  .spec-table tbody tr:hover {
+    background: rgba(59, 168, 224, 0.035);
+  }
+
+  .table-hint {
+    margin: 0.65rem 0 0;
+    color: var(--muted-light);
+    font-size: 0.67rem;
+  }
+</style>

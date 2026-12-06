@@ -21,6 +21,8 @@ export default defineConfig({
   integrations: [
     sitemap({
       filter: (page) => !page.includes('/404'),
+      // 为每个可索引页面写入构建日期，便于搜索引擎与 AI 判断内容新鲜度。
+      serialize: (item) => ({ ...item, lastmod: new Date().toISOString() }),
     }),
   ],
 });

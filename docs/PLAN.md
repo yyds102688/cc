@@ -1,6 +1,6 @@
 # 澜启流体官网 · 交付方案
 
-> 版本：v0.1｜日期：2026-12-06｜状态：项目初始化完成，页面实现与部署待执行
+> 版本：v1.0｜日期：2026-12-06｜状态：P1–P3 页面/SEO/质量验证与 P5 文档完成；P4 公网部署暂缓
 
 ## 0. 一句话方案
 
@@ -24,7 +24,7 @@
 - 构建可复现：`npm install && npm run build` 能产出 `dist/`。
 - 交付说明明确标注素材缺口、临时链接限制与待确认事项。
 
-## 2. 已完成（初始化阶段）
+## 2. 已完成（P1–P3 + P5 文档）
 
 | 项 | 证据 |
 |---|---|
@@ -41,8 +41,13 @@
 | 品牌资产 | 本地 SVG favicon、Pillow 生成 1200×630 OG 图与 apple-touch-icon |
 | 规范 | `openspec init`、5 个能力规格、proposal/design/tasks 全部通过 strict 校验 |
 | 文档 | `AGENTS.md`、`README.md`、`docs/DELIVERY-NOTES.md`、本方案 |
+| 页面实现 | 产品列表、LQ-S/LQ-RO/LQ-D 详情、关于、联系、404，共 8 个 HTML 页面 |
+| SEO 深化 | 逐页 metadata、Product/FAQ/Breadcrumb/ItemList/WebPage JSON-LD、robots、llms、sitemap lastmod |
+| 质量验证 | 8 页链接检查 0 错误；360/768/1024/1440 无横向溢出；无 JS 可读；Lighthouse 全 100 |
+| GEO 审计 | 五维 80/100（B 级），P0/P1/P2=0，八项自检全过；报告在 `docs/geo/` |
+| Git / OpenSpec | 本地提交；OpenSpec 任务完成并归档（部署任务转入独立变更） |
 
-当前只实现了首页；其余页面是下一阶段工作，导航暂时指向首页锚点。
+公网部署按要求暂缓（P4），当前以本地静态预览 `http://127.0.0.1:4322/` 完成验收。
 
 ## 3. 技术架构
 
@@ -166,51 +171,76 @@ ssh -T -n -o StrictHostKeyChecking=accept-new \
 - 关键限制：随机临时域名、SSH 会话断开即失效、本机休眠/断网即挂；只能作为今天演示，不能作为长期官网。
 - **当前注意**：调研时 `dist/` 只有首页，`/products/`、`/about/`、`/contact/`、`robots.txt`、`llms.txt` 仍为 404；完整页面构建后需用当天公网地址重建并复验全部路由。正式链接不能指向 `.example`。
 
-### 7.3 不采用
+### 7.3 当前采用：自管 VPS（Caddy + rsync）
 
-- 客户 SSH 服务器：需要凭据、Nginx/证书/备案，当天不可控。
+- 用户已确认有可用 VPS 与域名，按此路径上线：本地构建 `dist/`，rsync 上传，Caddy 提供静态服务并自动申请 Let's Encrypt 证书。
+- 服务器不装 Node、不跑构建，回滚 = 换回 `/var/www/lanqi.prev`；运维面仅系统更新 + 证书自动续期。
+- 脚本与手册：`deploy/deploy.sh`（日常发布）、`deploy/setup-vps.sh`（一次性初始化）、`deploy/README.md`。
+- 凭据放 `deploy/deploy.env`（已 gitignore），域名/SSH 不入库。
+
+### 7.4 不采用
+
 - 动态 SSR：本站无登录/表单/实时数据，静态足够，避免服务器运维。
+- 云托管平台：没有现成账号凭据；自管 VPS 更可控。
 
 > 部署路径的实测细节见 `docs/research/deployment.md`（由部署调研子任务补充）。
 
 ## 8. 实施阶段
 
-| 阶段 | 工作 | 产出 | 预计 |
+| 阶段 | 工作 | 产出 | 状态 |
 |---|---|---|---|
-| P0 初始化 | 工程、依赖、设计系统、内容层、首页、OpenSpec、AGENTS | 可运行骨架 + 本方案 | ✅ 已完成 |
-| P1 页面 | 产品列表、3 详情、关于、联系、404；导航切换真实路由 | 7 个公开路由 | 2–3 小时 |
-| P2 SEO | 逐页 metadata、Product/Breadcrumb/FAQ JSON-LD、robots、llms、OG 校验 | 可抓取、可引用的页面 | 1–1.5 小时 |
-| P3 验证 | check/build、链接检查、Lighthouse、四档视口、内容审计 | 验收记录 | 1 小时 |
-| P4 部署 | `SITE_URL` 构建、静态托管或临时隧道、线上回归 | 公网链接 | 0.5–1 小时 |
-| P5 交付 | README、交付说明、Git 提交/推送、OpenSpec 归档 | 仓库 + 链接 + 文档 | 0.5 小时 |
+| P0 初始化 | 工程、依赖、设计系统、内容层、首页、OpenSpec、AGENTS | 可运行骨架 + 方案 | ✅ 已完成 |
+| P1 页面 | 产品列表、3 详情、关于、联系、404；真实路由与当前页高亮 | 8 个 HTML 页面 | ✅ 已完成 |
+| P2 SEO | 逐页 metadata、Product/Breadcrumb/FAQ/ItemList JSON-LD、robots、llms、sitemap lastmod | 可抓取、可引用的页面 | ✅ 已完成 |
+| P3 验证 | check/build、站内链接、Lighthouse、四档视口、无 JS、内容审计 | 验收记录 | ✅ 已完成 |
+| P4 部署 | `SITE_URL` 构建、静态托管/临时隧道、线上回归 | 公网链接 | ⏸ 暂缓（部署变更） |
+| P5 交付 | README、交付说明、GEO 报告、Git 提交、OpenSpec 归档 | 仓库 + 文档 | ✅ 已完成（远端推送待配置） |
 
-## 9. 验收清单
+## 9. 验收结果
 
-- [ ] 7 个公开路由 + 404 全部可访问，导航/页脚无死链。
-- [ ] 三个产品详情参数与客户资料逐项一致；无编造型号/数值。
-- [ ] 全站无 2013/2012 并存、无“行业第一”。
-- [ ] `npm run check`、`npm run build` 通过。
-- [ ] 每页唯一 title/description/canonical/OG；JSON-LD 可解析；sitemap/robots/llms 正确。
-- [ ] 360 / 768 / 1024 / 1440 无横向滚动；键盘可操作；无 JS 可阅读。
-- [ ] 公网链接 HTTPS 可访问；404 与 sitemap 线上验证。
-- [ ] Git 远端仓库可访问，README 按步骤可复现。
-- [ ] OpenSpec 变更 strict 校验通过，可归档。
+- [x] 7 个公开路由 + 404 全部可访问，导航/页脚无死链。
+- [x] 三个产品详情参数与客户资料逐项一致；无编造型号/数值。
+- [x] 全站无 2013/2012 并存、无“行业第一”。
+- [x] `npm run check`、`npm run build` 通过。
+- [x] 每页唯一 title/description/canonical/OG；JSON-LD 可解析；sitemap/robots/llms 正确。
+- [x] 360 / 768 / 1024 / 1440 无横向滚动；键盘可操作；无 JS 可阅读。
+- [x] Lighthouse 首页与产品详情：Performance 100 / Accessibility 100 / Best Practices 100 / SEO 100。
+- [x] `npm run check:site`：8 个 HTML 页面，0 errors / 0 warnings。
+- [x] GEO 五维体检：80/100（B 级），P0/P1/P2 = 0，八项快速自检全部通过。
+- [ ] 公网链接 HTTPS 可访问；404 与 sitemap 线上验证（P4 暂缓）。
+- [ ] Git 远端仓库可访问（当前仅本地提交）。
 
-## 10. 风险与待确认
+## 10. GEO 审计结果
+
+| 维度 | 得分 |
+|---|---|
+| 抓取与代理接入（25%） | 99 |
+| RAG 可切块与提取度（20%） | 81 |
+| 内容可引用度（20%） | 69 |
+| 实体图谱与 E-E-A-T（20%） | 62 |
+| 多 AI 平台适配（15%） | 84 |
+| **综合** | **80 / 100（B）** |
+
+- 11/11 爬虫放行；7/7 页面预渲染；7/7 sitemap 带 `lastmod`；真实 404、无 soft-404、无移动吞内页。
+- 已修复：实体矛盾、产品级直答/FAQ、内容更新时间、E-E-A-T 信任信号、颜色对比度、Logo 可访问名称。
+- 报告：[`docs/geo/GEO-AUDIT-2026-12-06.md`](geo/GEO-AUDIT-2026-12-06.md) / [HTML](geo/GEO-AUDIT-2026-12-06.html)。
+- 部署后需用真实域名重建并复测；补充官方 `sameAs`、证书编号与第三方权威引用可继续提升。
+
+## 11. 风险与待确认
 
 1. **部署账号/域名**：无账号时先用临时隧道；正式域名/备案需客户提供。
 2. **成立年份**：客户确认前，2012 口径是暂定；改一个字段即可全站同步。
 3. **素材缺失**：真实 Logo/照片/证书未提供，首版为占位视觉。
-4. **Node 版本**：`sitemap@10` 要求 Node ≥22.22.1，本机 22.21.1 构建通过但有引擎警告；建议升级。
+4. **Node 版本**：当前固定 22.23.5；`sitemap@10` 要求 ≥22.22.1。
 5. **AI 引用不可承诺**：只保证可抓取、事实一致、结构清晰，不承诺被某平台收录/引用。
 6. **合规**：绝对化用语、客户案例授权、图片版权需客户确认。
+7. **GEO simulate**：`geo_audit_simulate` 因当前模型未返回正文而未能生成模拟召回结果；审计其余工具已完成。
 
-## 11. 下一步
+## 12. 下一步
 
-1. 按 P1 补齐 7 个路由，首页导航切真实 URL。
-2. 接入逐页 SEO 与 robots/llms。
-3. 本地全量验收。
-4. 确定部署账号/临时隧道，产出公网链接。
-5. 推送 Git 仓库，归档 OpenSpec 变更。
+1. 提供托管账号或临时演示通道，执行 P4 部署与线上回归。
+2. 配置 Git 远端并推送。
+3. 用真实域名重建 `SITE_URL`，重新运行 GEO 审计并导出最终报告。
+4. 客户确认 2012/2013 口径、行业第一表述与素材清单。
 
-> 完整规格见 `openspec/changes/add-lanqi-fluid-website/`；协作约定见 `AGENTS.md`。
+> 完整规格见 `openspec/changes/archive/`；协作约定见 `AGENTS.md`。

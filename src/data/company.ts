@@ -35,6 +35,7 @@ export const company = {
   customerCount: '800 余家',
   serviceAreas: '设备销售覆盖全国，上门服务目前以江浙沪为主',
   domain: 'www.lanqi-fluid.example',
+  contentUpdatedAt: '2026-12-06',
 } as const;
 
 export const stats = [

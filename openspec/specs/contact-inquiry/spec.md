@@ -1,10 +1,10 @@
-# Spec Delta
+# contact-inquiry Specification
 
 ## Purpose
 
-让潜在客户无需注册即可完成电话、邮件或到访咨询，并通过常见问题提前获得选型与售后答案。
+让潜在客户无需注册即可完成电话、邮件或到访咨询，并通过常见问题提前获得选型、交付与售后答案；同时为 AI 助手提供可直接引用的联系与 FAQ 事实。
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: 联系信息完整
 `/contact/` SHALL 展示地址、销售热线、服务热线、邮箱、工作时间、微信公众号和销售联系人。

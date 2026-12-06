@@ -1,0 +1,95 @@
+---
+export type BreadcrumbItem = {
+  name: string;
+  href?: string;
+};
+
+interface Props {
+  items: BreadcrumbItem[];
+  theme?: 'light' | 'dark';
+}
+
+const { items, theme = 'light' } = Astro.props;
+---
+
+<nav
+  class:list={['breadcrumbs', `breadcrumbs--${theme}`]}
+  aria-label="面包屑"
+>
+  <ol>
+    {
+      items.map((item, index) => (
+        <li>
+          {item.href ? (
+            <a href={item.href}>{item.name}</a>
+          ) : (
+            <span aria-current={index === items.length - 1 ? 'page' : undefined}>
+              {item.name}
+            </span>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<style>
+  .breadcrumbs {
+    margin-bottom: 1.4rem;
+    font-size: 0.72rem;
+  }
+
+  .breadcrumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .breadcrumbs li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .breadcrumbs li + li::before {
+    content: '›';
+    margin-right: 0.1rem;
+    color: var(--muted-light);
+  }
+
+  .breadcrumbs a,
+  .breadcrumbs span {
+    text-decoration: none;
+  }
+
+  .breadcrumbs a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .breadcrumbs--light a,
+  .breadcrumbs--light span {
+    color: rgba(255, 255, 255, 0.56);
+  }
+
+  .breadcrumbs--light a:hover {
+    color: #fff;
+  }
+
+  .breadcrumbs--light li + li::before {
+    color: rgba(255, 255, 255, 0.3);
+  }
+
+  .breadcrumbs--dark a,
+  .breadcrumbs--dark span {
+    color: var(--muted);
+  }
+
+  .breadcrumbs--dark li + li::before {
+    color: var(--muted-light);
+  }
+</style>

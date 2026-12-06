@@ -1,17 +1,19 @@
 # 交付说明（Delivery Notes）
 
-> 版本：v0.1（初始化阶段）｜日期：2026-12-06｜项目：澜启流体官网
+> 版本：v0.2（开发完成，部署暂缓）｜日期：2026-12-06｜项目：澜启流体官网
 
 ## 1. 当前交付物
 
 - Astro 6 + TypeScript + Vite 工程，`npm run dev` / `build` / `preview` 可用。
-- 设计系统、全局布局、页头页脚、首页（Hero、数据、产品概览、能力、行业、案例、公司摘要、FAQ、联系）。
-- 类型化内容层：`src/data/`，公司事实与产品参数的唯一来源。
-- SEO 基础：每页可配置 title/description/canonical/OG，Organization/WebSite JSON-LD，sitemap。
-- `AGENTS.md`、`README.md`、`docs/PLAN.md`、OpenSpec 变更（proposal/specs/design/tasks）。
+- 8 个 HTML 页面：首页、产品列表、LQ-S/LQ-RO/LQ-D 详情、关于、联系、404。
+- 设计系统、全局布局、页头页脚、移动端菜单、当前页导航高亮、面包屑、产品参数表。
+- 类型化内容层：`src/data/`，公司事实、产品参数、案例、FAQ 的唯一来源。
+- SEO：每页唯一 title/description/canonical/OG；Organization/WebSite/WebPage/Product/Breadcrumb/FAQ/ItemList JSON-LD；sitemap（带 lastmod）、robots.txt、llms.txt、404 noindex。
+- GEO：五维体检 80/100（B 级），P0/P1/P2=0；报告在 `docs/geo/`。
+- `AGENTS.md`、`README.md`、`docs/PLAN.md`、OpenSpec 变更已归档，主规格已合并到 `openspec/specs/`。
 - 占位视觉：本地 SVG 产品示意图、文字 Logo、1200×630 OG 图。
 
-尚未完成：产品列表、3 个产品详情、关于、联系、404、robots.txt、llms.txt、逐页 JSON-LD、公网部署、Git 远端推送。
+尚未完成（按需求暂缓）：公网部署、线上回归、Git 远端推送。
 
 ## 2. 客户资料中的冲突与处理
 
@@ -59,7 +61,8 @@
 
 - 客户规划域名 `www.lanqi-fluid.example` 是保留后缀，**不可真实访问**，仅用于占位与本地预览。
 - 生产构建必须注入真实地址：`SITE_URL=https://<real-domain> npm run build`，否则 canonical/sitemap/OG 会指向 `.example`。
-- 首选长期方案：Cloudflare Pages / Netlify / Vercel 静态托管 + 客户自有域名；需要客户提供账号或仓库权限。
+- 当前采用自管 VPS：Caddy 静态服务 + rsync 上传，脚本在 `deploy/`，手册见 `deploy/README.md`；域名/SSH 配置放 `deploy/deploy.env`（已 gitignore）。
+- 首选长期方案（备选）：Cloudflare Pages / Netlify / Vercel 静态托管 + 客户自有域名；需要客户提供账号或仓库权限。
 - 当天演示兜底（已验证）：localhost.run SSH 反向隧道，零账号零安装；链接随机、随会话失效，不能作为长期官网。cloudflared 因本机下载受阻本次未打通。
 - 若使用中国大陆服务器/域名，需客户完成 ICP 备案；这是当前项目无法代办的事项。
 
@@ -84,23 +87,27 @@
 | 8 | 页脚演示声明是否保留 | 合规/演示性质 | 真实上线前由客户决定 |
 | 9 | 是否需要在线留言表单 | 功能范围 | 需要则确认后端/隐私政策 |
 
-## 7. 验收清单（初始化阶段）
+## 7. 验收清单（开发完成）
 
 - [x] `npm run check` 通过（0 errors / 0 warnings / 0 hints）
-- [x] `npm run build` 通过，生成 `dist/`
-- [x] 首页在 1440 / 390 宽度无横向滚动，移动端菜单可用
-- [x] 首页 title/description/canonical/OG/JSON-LD 已输出
-- [x] `sitemap-index.xml` 生成
-- [ ] 全部公开路由、404、robots.txt、llms.txt
-- [ ] 公网链接与线上回归
-- [ ] Git 远端仓库
+- [x] `npm run build` 通过，生成 8 个 HTML 页面
+- [x] `npm run check:site`：链接/锚点/资源 0 错误，metadata/H1/JSON-LD 0 错误
+- [x] 360 / 768 / 1024 / 1440 四档视口无横向滚动
+- [x] 无 JS 时正文仍可读（`html.js` 才启用 reveal 动画）
+- [x] Lighthouse 首页与产品详情：Performance 100 / Accessibility 100 / Best Practices 100 / SEO 100
+- [x] 全部公开路由、404、robots.txt、llms.txt、sitemap 均可访问（本地静态预览）
+- [x] 2012/2013 口径统一、无「行业第一」、产品参数与资料一致
+- [x] GEO 五维体检 80/100（B 级），P0/P1/P2=0，八项自检通过
+- [ ] 公网链接与线上回归（P4 暂缓）
+- [ ] Git 远端仓库（当前仅本地提交）
 
 ## 8. 上线前回归命令
 
 ```bash
 npm run check
 npm run build
-npx openspec validate add-lanqi-fluid-website --strict
+npm run check:site
+npx openspec validate --all --strict
 SITE_URL=https://<real-domain> npm run build
 npm run preview
 ```

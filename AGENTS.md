@@ -19,7 +19,7 @@
 | 样式 | 原生 CSS + CSS 变量 + Astro scoped styles |
 | 站点地图 | `@astrojs/sitemap` |
 | 规范 | OpenSpec 2.3（`@fission-ai/openspec`） |
-| 运行时 | Node.js ≥ 22.12（建议 22.22.1+ 或 24 LTS） |
+| 运行时 | Node.js 22.23.5（见 `.nvmrc`；最低 22.22.1 以满足 sitemap 依赖） |
 | 包管理 | npm（提交 `package-lock.json`） |
 
 不要引入 React/Vue/Svelte、Tailwind、UI 组件库、外部字体或图库图片；当前页面不需要客户端 hydration。
@@ -30,12 +30,13 @@
 npm install                  # 安装依赖
 npm run dev                  # 本地开发，默认 http://localhost:4321
 npm run check                # TypeScript + Astro 诊断
+npm run check:site           # 构建产物链接/锚点/metadata/JSON-LD/sitemap 验收
 npm run build                # 产出 dist/ 纯静态文件
 npm run preview              # 预览 dist/
 npm run spec:list            # 查看 OpenSpec 变更
 npm run spec:validate        # 严格校验全部规格
-npx openspec status --change add-lanqi-fluid-website
-npx openspec validate add-lanqi-fluid-website --strict
+npx openspec list --specs
+npx openspec validate --all --strict
 ```
 
 本机 npm 默认缓存目录可能不可写。若出现 `EACCES` / `_logs` 权限错误，使用显式缓存：
@@ -109,6 +110,7 @@ scripts/            # 可复现的资产生成脚本
 - 产品详情：`Product` + `BreadcrumbList` JSON-LD；含 FAQ 的页面：`FAQPage` JSON-LD；全站：`Organization` + `WebSite`。
 - 结构化数据与页面可见内容同源，不得只给爬虫看、不给用户看。
 - 404 使用 `noindex,follow`，且不进 sitemap。
+- 每次改动后执行 `npm run check:site`；GEO 体检记录见 `docs/GEO-AUDIT.md`，部署后用真实域名重跑。
 - 构建产物包含 `sitemap-index.xml`、`robots.txt`；根路径提供 `llms.txt`。
 - 生产构建必须注入真实 `SITE_URL`，否则 canonical/sitemap 会落到 `.example`：
 
@@ -121,15 +123,16 @@ SITE_URL=https://<real-domain> npm run build
 ## 9. OpenSpec 工作流
 
 - 已初始化：`openspec/config.yaml`（spec-driven，zh-CN）、`.agents/skills/openspec-*`。
-- 当前变更：`openspec/changes/add-lanqi-fluid-website/`，包含 proposal / specs / design / tasks。
+- 已完成变更：`openspec/changes/archive/2026-12-06-add-lanqi-fluid-website/`；主规格已合并到 `openspec/specs/`。
 - 规格能力域：`site-shell`、`product-catalog`、`company-profile`、`contact-inquiry`、`seo-ai-discovery`。
-- 改行为前先读对应 spec；需求变化走新 change，不要直接改 `openspec/specs/` 的主规格。
-- 实现完成后：`npx openspec validate add-lanqi-fluid-website --strict`，再执行 `npx openspec archive add-lanqi-fluid-website` 合并主规格。
-- 提交前确认任务清单 `tasks.md` 的完成状态与代码一致。
+- 改行为前先读对应主规格；需求变化走新的 change，不要直接改 `openspec/specs/`。
+- 新变更流程：proposal → specs → design → tasks → apply → validate → archive。
+- 提交前执行 `npx openspec validate --all --strict`，并确认变更任务状态与代码一致。
 
 ## 10. 部署
 
 - 站点是纯静态：`npm run build` 生成 `dist/`，可部署到 Cloudflare Pages / Netlify / Vercel / 任意静态托管。
+- 自管 VPS 方案：Caddy 静态服务 + rsync 上传，脚本在 `deploy/`，手册见 `deploy/README.md`。`deploy/deploy.env`（域名、SSH、密钥路径）已 gitignore，禁止提交。
 - 部署时设置 `SITE_URL` 为真实公网地址；验证首页、三个产品页、sitemap、robots、llms.txt、404。
 - 没有正式账号/域名时，可用 localhost.run SSH 反向隧道作为当天演示链接（已实测 200）；临时链接会失效，不能当作长期官网。详见 `docs/research/deployment.md`。
 - 不要在代码或文档中写入真实密钥；部署凭据只放在平台环境变量或本地未提交配置中。
