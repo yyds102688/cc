@@ -1,0 +1,144 @@
+---
+import type { ProductVisual } from '@/data/products';
+
+interface Props {
+  visual: ProductVisual;
+  accent?: string;
+}
+
+const { visual, accent = '#3BA8E0' } = Astro.props;
+---
+
+<div
+  class:list={['product-visual', `product-visual--${visual}`]}
+  style={`--accent: ${accent}`}
+  aria-hidden="true"
+>
+  {
+    visual === 'softener' && (
+      <svg viewBox="0 0 480 280" fill="none">
+        <g opacity=".92" stroke="rgba(255,255,255,.82)" stroke-width="2.2" stroke-linecap="round">
+          <rect x="76" y="82" width="88" height="132" rx="38" fill="rgba(255,255,255,.08)" />
+          <rect x="238" y="82" width="88" height="132" rx="38" fill="rgba(255,255,255,.05)" />
+          <path d="M164 112h74M164 158h74" />
+          <path d="M120 82V58h52v24M282 58h44v24" />
+          <rect x="174" y="48" width="58" height="34" rx="8" fill="rgba(255,255,255,.12)" />
+          <path d="M188 65h30M203 56v18" />
+          <circle cx="120" cy="146" r="6" fill="rgba(255,255,255,.32)" />
+          <circle cx="282" cy="146" r="6" fill="rgba(255,255,255,.32)" />
+          <path d="M76 226h250" stroke-dasharray="3 8" opacity=".6" />
+          <path d="M390 95v112M390 151h-64" stroke-dasharray="5 7" opacity=".7" />
+          <circle cx="390" cy="78" r="17" fill="rgba(255,255,255,.1)" />
+          <path d="M390 78v-8M390 78l6 4" />
+          <path d="M353 226c8-12 16-12 24 0s16 12 24 0" opacity=".55" />
+        </g>
+        <g fill="rgba(255,255,255,.5)" font-size="11" font-family="ui-sans-serif, system-ui" letter-spacing="1.5">
+          <text x="106" y="250">RUN</text>
+          <text x="270" y="250">REGEN</text>
+        </g>
+      </svg>
+    )
+  }
+  {
+    visual === 'ro' && (
+      <svg viewBox="0 0 480 280" fill="none">
+        <g stroke="rgba(255,255,255,.82)" stroke-width="2.2" stroke-linecap="round">
+          <rect x="92" y="66" width="270" height="26" rx="13" fill="rgba(255,255,255,.08)" />
+          <rect x="92" y="112" width="270" height="26" rx="13" fill="rgba(255,255,255,.06)" />
+          <rect x="92" y="158" width="270" height="26" rx="13" fill="rgba(255,255,255,.04)" />
+          <path d="M362 79h28v92h-28M362 125h42" />
+          <path d="M92 79H66M92 125H66M92 171H66" />
+          <path d="M66 79v92M410 125v46M410 171h-20" />
+          <circle cx="410" cy="86" r="18" fill="rgba(255,255,255,.1)" />
+          <path d="M410 86V76M410 86l7 4" />
+          <path d="M132 79h146M132 125h146M132 171h146" stroke-dasharray="1 9" opacity=".7" />
+          <path d="M60 216c10-14 20-14 30 0s20 14 30 0 20-14 30 0" opacity=".45" />
+        </g>
+        <g fill="rgba(255,255,255,.55)" font-size="11" font-family="ui-sans-serif, system-ui" letter-spacing="1.2">
+          <text x="98" y="238">RO MEMBRANE</text>
+          <text x="372" y="238">PLC</text>
+        </g>
+      </svg>
+    )
+  }
+  {
+    visual === 'dosing' && (
+      <svg viewBox="0 0 480 280" fill="none">
+        <g stroke="rgba(255,255,255,.82)" stroke-width="2.2" stroke-linecap="round">
+          <rect x="78" y="76" width="100" height="130" rx="18" fill="rgba(255,255,255,.08)" />
+          <path d="M78 116h100" opacity=".6" />
+          <path d="M128 76V55h30v21M128 206v18h124" />
+          <rect x="206" y="98" width="132" height="82" rx="14" fill="rgba(255,255,255,.1)" />
+          <path d="M220 160c10-22 20-22 30 0s20 22 30 0 20-22 30 0" stroke-width="2.4" />
+          <path d="M222 118h58M222 132h38" opacity=".65" />
+          <circle cx="310" cy="124" r="5" fill="rgba(255,255,255,.55)" />
+          <path d="M338 140h46v66h-46z" fill="rgba(255,255,255,.05)" />
+          <path d="M338 166h46M354 140v66" opacity=".5" />
+          <path d="M250 206v28h124" stroke-dasharray="4 7" opacity=".65" />
+          <path d="M396 100v44" opacity=".4" />
+          <circle cx="396" cy="86" r="14" fill="rgba(255,255,255,.1)" />
+          <path d="M396 86v-6M396 86l5 3" />
+        </g>
+        <g fill="rgba(255,255,255,.55)" font-size="11" font-family="ui-sans-serif, system-ui" letter-spacing="1.2">
+          <text x="94" y="238">DOSING TANK</text>
+          <text x="236" y="240">pH / ORP</text>
+        </g>
+      </svg>
+    )
+  }
+
+  <span class="product-visual__glow"></span>
+</div>
+
+<style>
+  .product-visual {
+    position: relative;
+    aspect-ratio: 4 / 2.35;
+    overflow: hidden;
+    background:
+      radial-gradient(120% 130% at 85% 5%, color-mix(in srgb, var(--accent) 50%, transparent), transparent 55%),
+      linear-gradient(150deg, #0b2d63 0%, #071e45 72%);
+  }
+
+  .product-visual::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+    background-size: 34px 34px;
+    mask-image: linear-gradient(to bottom, #000, transparent 85%);
+  }
+
+  .product-visual svg {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+  }
+
+  .product-visual__glow {
+    position: absolute;
+    right: -10%;
+    bottom: -30%;
+    width: 55%;
+    aspect-ratio: 1;
+    border-radius: 999px;
+    background: var(--accent);
+    opacity: 0.28;
+    filter: blur(48px);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .product-visual svg path[stroke-dasharray] {
+      animation: dash-flow 14s linear infinite;
+    }
+  }
+
+  @keyframes dash-flow {
+    to {
+      stroke-dashoffset: -60;
+    }
+  }
+</style>

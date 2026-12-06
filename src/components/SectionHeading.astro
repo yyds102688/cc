@@ -1,0 +1,88 @@
+---
+interface Props {
+  kicker: string;
+  title: string;
+  description?: string;
+  align?: 'left' | 'center';
+  theme?: 'light' | 'dark';
+}
+
+const { kicker, title, description, align = 'left', theme = 'light' } = Astro.props;
+---
+
+<div class:list={['section-heading', `section-heading--${align}`, `section-heading--${theme}`]}>
+  <p class="section-heading__kicker">
+    <span aria-hidden="true"></span>
+    {kicker}
+  </p>
+  <h2>{title}</h2>
+  {description && <p class="section-heading__description">{description}</p>}
+  <slot />
+</div>
+
+<style>
+  .section-heading {
+    max-width: 46rem;
+  }
+
+  .section-heading--center {
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .section-heading--center .section-heading__kicker {
+    justify-content: center;
+  }
+
+  .section-heading__kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0 0 1rem;
+    color: var(--blue-600);
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .section-heading__kicker span {
+    width: 1.4rem;
+    height: 1px;
+    background: currentColor;
+  }
+
+  .section-heading h2 {
+    margin: 0;
+    color: var(--navy-900);
+    font-size: clamp(1.75rem, 3vw, 2.7rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  .section-heading__description {
+    max-width: 40rem;
+    margin: 1.1rem 0 0;
+    color: var(--muted);
+    font-size: 0.98rem;
+    line-height: 1.9;
+  }
+
+  .section-heading--center .section-heading__description {
+    margin-inline: auto;
+  }
+
+  .section-heading--dark h2 {
+    color: #fff;
+  }
+
+  .section-heading--dark .section-heading__kicker {
+    color: var(--blue-300);
+  }
+
+  .section-heading--dark .section-heading__description {
+    color: rgba(255, 255, 255, 0.62);
+  }
+</style>

@@ -1,0 +1,228 @@
+---
+import { company } from '@/data/company';
+import { navItems } from '@/data/navigation';
+import { products } from '@/data/products';
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="site-footer__grid">
+      <div class="site-footer__brand">
+        <Logo variant="light" />
+        <p class="site-footer__intro">
+          {company.intro}
+        </p>
+        <p class="site-footer__slogan">
+          <Icon name="droplet" size={15} />
+          {company.slogan}
+        </p>
+      </div>
+
+      <nav class="site-footer__col" aria-label="页脚导航">
+        <h2>快速导航</h2>
+        <ul>
+          <li><a href="/">首页</a></li>
+          {
+            navItems.map((item) => (
+              <li>
+                <a href={item.href}>{item.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <div class="site-footer__col">
+        <h2>产品系列</h2>
+        <ul>
+          {
+            products.map((product) => (
+              <li>
+                <a href="/#products">
+                  {product.series} {product.name}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="site-footer__col site-footer__contact">
+        <h2>联系澜启</h2>
+        <ul>
+          <li>
+            <Icon name="pin" size={16} />
+            <span>{company.address}</span>
+          </li>
+          <li>
+            <Icon name="phone" size={16} />
+            <a href={`tel:${company.salesHotline.replace(/\s/g, '')}`}>{company.salesHotline}</a>
+          </li>
+          <li>
+            <Icon name="mail" size={16} />
+            <a href={`mailto:${company.email}`}>{company.email}</a>
+          </li>
+          <li>
+            <Icon name="clock" size={16} />
+            <span>{company.businessHours}</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="site-footer__bottom">
+      <p>© {year} {company.legalName}. All rights reserved.</p>
+      <p class="site-footer__demo">
+        本站为面试演示项目，企业信息为虚构，域名使用保留后缀
+        <code>.example</code>。
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    position: relative;
+    overflow: hidden;
+    color: rgba(255, 255, 255, 0.72);
+    background:
+      radial-gradient(900px 500px at 10% 0%, rgba(59, 168, 224, 0.18), transparent 62%),
+      radial-gradient(700px 420px at 90% 100%, rgba(28, 143, 122, 0.14), transparent 60%),
+      var(--navy-950);
+  }
+
+  .site-footer::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.7), transparent 80%);
+  }
+
+  .site-footer .container {
+    position: relative;
+    z-index: 1;
+  }
+
+  .site-footer__grid {
+    display: grid;
+    grid-template-columns: 1.6fr 0.7fr 0.9fr 1.1fr;
+    gap: 3rem;
+    padding: 4.5rem 0 3rem;
+  }
+
+  .site-footer__intro {
+    max-width: 26rem;
+    margin: 1.4rem 0 1.1rem;
+    font-size: 0.9rem;
+    line-height: 1.9;
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .site-footer__slogan {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0.45rem 0.8rem;
+    border: 1px solid rgba(143, 211, 244, 0.25);
+    border-radius: 999px;
+    color: var(--blue-300);
+    font-size: 0.78rem;
+  }
+
+  .site-footer__col h2 {
+    margin: 0 0 1.2rem;
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+  }
+
+  .site-footer__col ul {
+    display: grid;
+    gap: 0.7rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-footer__col a,
+  .site-footer__col span {
+    color: rgba(255, 255, 255, 0.66);
+    font-size: 0.86rem;
+    line-height: 1.6;
+    text-decoration: none;
+    transition: color 160ms ease;
+  }
+
+  .site-footer__col a:hover {
+    color: #fff;
+  }
+
+  .site-footer__contact li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+  }
+
+  .site-footer__contact li :global(svg) {
+    flex: none;
+    margin-top: 0.18rem;
+    color: var(--blue-300);
+  }
+
+  .site-footer__bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.4rem 0 1.6rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 0.74rem;
+    color: rgba(255, 255, 255, 0.44);
+  }
+
+  .site-footer__bottom p {
+    margin: 0;
+  }
+
+  .site-footer__demo code {
+    padding: 0.1rem 0.3rem;
+    border-radius: 0.3rem;
+    background: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.66);
+    font-size: 0.72rem;
+  }
+
+  @media (max-width: 980px) {
+    .site-footer__grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 2.4rem;
+    }
+
+    .site-footer__brand {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .site-footer__grid {
+      grid-template-columns: 1fr;
+      padding-top: 3.2rem;
+    }
+
+    .site-footer__bottom {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>

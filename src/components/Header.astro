@@ -1,0 +1,289 @@
+---
+import { company } from '@/data/company';
+import { navItems } from '@/data/navigation';
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+---
+
+<div class="topbar">
+  <div class="container topbar__inner">
+    <p class="topbar__note">
+      <span class="topbar__dot" aria-hidden="true"></span>
+      工业水处理设备 · 研发 / 制造 / 运维
+    </p>
+    <div class="topbar__meta">
+      <span>周一至周五 8:30–17:30</span>
+      <a href={`tel:${company.salesHotline.replace(/\s/g, '')}`}>
+        <Icon name="phone" size={14} />
+        {company.salesHotline}
+      </a>
+    </div>
+  </div>
+</div>
+
+<header class="site-header" data-site-header>
+  <div class="container site-header__inner">
+    <Logo />
+
+    <nav class="site-nav" id="site-nav" aria-label="主导航" data-nav>
+      <ul>
+        {
+          navItems.map((item) => (
+            <li>
+              <a href={item.href}>{item.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+      <a class="button button--primary site-nav__cta" href="/#contact">
+        免费选型
+        <Icon name="arrow-right" size={16} />
+      </a>
+    </nav>
+
+    <button
+      class="nav-toggle"
+      type="button"
+      aria-label="打开菜单"
+      aria-expanded="false"
+      aria-controls="site-nav"
+      data-nav-toggle
+    >
+      <Icon name="menu" size={24} class="nav-toggle__open" />
+      <Icon name="close" size={24} class="nav-toggle__close" />
+    </button>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-site-header]');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
+  const nav = document.querySelector<HTMLElement>('[data-nav]');
+
+  const setOpen = (open: boolean) => {
+    if (!toggle || !nav) return;
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? '关闭菜单' : '打开菜单');
+    nav.toggleAttribute('data-open', open);
+    document.body.classList.toggle('nav-open', open);
+  };
+
+  toggle?.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+
+  nav?.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', () => setOpen(false));
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') setOpen(false);
+  });
+
+  const syncHeader = () => {
+    header?.classList.toggle('is-scrolled', window.scrollY > 8);
+  };
+  syncHeader();
+  window.addEventListener('scroll', syncHeader, { passive: true });
+</script>
+
+<style>
+  .topbar {
+    background: var(--navy-950);
+    color: rgba(255, 255, 255, 0.68);
+    font-size: 0.76rem;
+    letter-spacing: 0.02em;
+  }
+
+  .topbar__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 2.35rem;
+    gap: 1rem;
+  }
+
+  .topbar__note {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin: 0;
+  }
+
+  .topbar__dot {
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 999px;
+    background: var(--blue-300);
+    box-shadow: 0 0 0 4px rgba(143, 211, 244, 0.12);
+  }
+
+  .topbar__meta {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .topbar__meta a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(255, 255, 255, 0.97);
+    border-bottom: 1px solid transparent;
+    backdrop-filter: blur(14px) saturate(160%);
+    transition:
+      box-shadow 180ms ease,
+      border-color 180ms ease;
+  }
+
+  .site-header.is-scrolled {
+    border-color: var(--line);
+    box-shadow: 0 14px 34px -30px rgba(7, 30, 69, 0.55);
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 4.6rem;
+    gap: 1.5rem;
+  }
+
+  .site-nav {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  .site-nav ul {
+    display: flex;
+    align-items: center;
+    gap: 1.8rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .site-nav a {
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color 160ms ease;
+  }
+
+  .site-nav a:hover {
+    color: var(--navy-800);
+  }
+
+  .site-nav__cta {
+    padding: 0.65rem 1.05rem;
+    font-size: 0.84rem;
+  }
+
+  .nav-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--line);
+    border-radius: 0.85rem;
+    background: #fff;
+    color: var(--navy-800);
+    cursor: pointer;
+  }
+
+  .nav-toggle :global(.nav-toggle__close) {
+    display: none;
+  }
+
+  .nav-toggle[aria-expanded='true'] :global(.nav-toggle__open) {
+    display: none;
+  }
+
+  .nav-toggle[aria-expanded='true'] :global(.nav-toggle__close) {
+    display: block;
+  }
+
+  @media (max-width: 900px) {
+    .topbar__meta span:first-child {
+      display: none;
+    }
+
+    .site-header__inner {
+      min-height: 4.1rem;
+    }
+
+    .nav-toggle {
+      display: inline-flex;
+    }
+
+    .site-nav {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      display: none;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 1rem;
+      padding: 1.1rem 1.5rem 1.4rem;
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+      box-shadow: 0 30px 40px -30px rgba(7, 30, 69, 0.45);
+    }
+
+    .site-nav[data-open] {
+      display: flex;
+    }
+
+    .site-nav ul {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.2rem;
+    }
+
+    .site-nav a {
+      display: block;
+      padding: 0.65rem 0.25rem;
+      font-size: 1rem;
+    }
+
+    .site-nav .site-nav__cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 3rem;
+      padding: 0.8rem 1rem;
+      color: #fff;
+      font-size: 0.95rem;
+    }
+
+    .site-nav .site-nav__cta:hover {
+      color: #fff;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .topbar__inner {
+      min-height: 2.1rem;
+    }
+
+    .topbar__note {
+      font-size: 0.68rem;
+    }
+
+    .topbar__meta {
+      gap: 0.8rem;
+      font-size: 0.68rem;
+    }
+  }
+</style>
