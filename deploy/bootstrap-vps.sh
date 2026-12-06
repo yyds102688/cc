@@ -8,6 +8,7 @@ set -euo pipefail
 DOMAIN="${DOMAIN:?需要 DOMAIN 环境变量}"
 TARGET_DIR="${TARGET_DIR:-/var/www/lanqi}"
 DEPLOY_USER="${DEPLOY_USER:-}"
+PUBLIC_IP="${PUBLIC_IP:-}"
 SITE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # 纯 IP（只含数字和点）→ 只监听 HTTP :80；域名 → 由 Caddy 自动签发 HTTPS 证书
@@ -24,7 +25,7 @@ die()  { printf '\033[1;31m[x]\033[0m %s\n' "$*" >&2; exit 1; }
 # 以 root 重新执行（会提示 sudo 密码）
 if [[ "$(id -u)" -ne 0 ]]; then
   log "需要 root 权限，使用 sudo 重新执行"
-  exec sudo --preserve-env=DOMAIN,TARGET_DIR,DEPLOY_USER bash "$0" "$@"
+  exec sudo --preserve-env=DOMAIN,TARGET_DIR,DEPLOY_USER,PUBLIC_IP bash "$0" "$@"
 fi
 
 [[ -f "$SITE_DIR/Caddyfile" ]] || die "缺少 Caddyfile 模板（应与本脚本同目录）"
@@ -61,9 +62,14 @@ fi
 log "创建站点目录 $TARGET_DIR"
 mkdir -p "$TARGET_DIR"
 chmod 755 "$TARGET_DIR"
+# 上一版备份目录：/var/www 父目录通常只有 root 可写，
+# 所以由本脚本（root）创建并把所有权交给部署用户。
+BACKUP_DIR="${TARGET_DIR}.prev"
+mkdir -p "$BACKUP_DIR"
+chmod 755 "$BACKUP_DIR"
 if [[ -n "$DEPLOY_USER" ]] && id "$DEPLOY_USER" >/dev/null 2>&1; then
-  chown -R "$DEPLOY_USER": "$TARGET_DIR"
-  ok "目录所有者：$DEPLOY_USER"
+  chown -R "$DEPLOY_USER": "$TARGET_DIR" "$BACKUP_DIR"
+  ok "目录所有者：$DEPLOY_USER（含备份目录 $BACKUP_DIR）"
 else
   warn "未指定有效的 DEPLOY_USER，目录所有者保持 root；rsync 上传时请用匹配的账号"
 fi
@@ -72,6 +78,11 @@ log "写入 Caddy 配置（站点地址：${SITE_ADDRESS}）"
 tmpcfg="$(mktemp)"
 trap 'rm -f "$tmpcfg"' EXIT
 sed -e "s|__SITE_ADDRESS__|$SITE_ADDRESS|g" -e "s|__TARGET_DIR__|$TARGET_DIR|g" "$SITE_DIR/Caddyfile" > "$tmpcfg"
+# 旧 IP 访问 → 正式域名（仅域名模式下追加，避免 HTTP 先 308 到不存在的 https://IP）
+if [[ "$SITE_ADDRESS" != ":80" && -n "$PUBLIC_IP" && "$PUBLIC_IP" != "$DOMAIN" ]]; then
+  printf '\n# 旧 IP 地址：永久跳转到正式域名\nhttp://%s {\n\tredir https://%s{uri} permanent\n}\n' "$PUBLIC_IP" "$DOMAIN" >> "$tmpcfg"
+  ok "已追加 IP 跳转：http://${PUBLIC_IP} → https://${DOMAIN}"
+fi
 caddy validate --config "$tmpcfg" --adapter caddyfile \
   || die "Caddyfile 校验失败，未改动线上配置（模板：deploy/Caddyfile）"
 

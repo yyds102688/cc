@@ -100,18 +100,19 @@ log "创建远端目录 $REMOTE_DIR"
 remote "mkdir -p '$REMOTE_DIR'"
 
 # 保留上一版，便于服务器侧快速回滚。
-# 部分 VPS 的 /var/www 父目录不允许部署用户创建兄弟目录，此时备份失败不应阻断发布。
-if remote "if [ -d '$REMOTE_DIR' ] && [ -n \"\$(ls -A '$REMOTE_DIR' 2>/dev/null)\" ]; then rm -rf '$REMOTE_DIR.prev' 2>/dev/null || true; cp -a '$REMOTE_DIR' '$REMOTE_DIR.prev'; fi"; then
-  ok "已备份上一版到 $REMOTE_DIR.prev"
-else
-  warn "无法创建 $REMOTE_DIR.prev（父目录无写权限），跳过备份并继续部署"
-fi
+# .prev 目录由 setup-vps.sh（root）创建并交给部署用户，避免 /var/www 父目录不可写导致失败。
+BACKUP_OUT="$(remote "if [ -d '$REMOTE_DIR' ] && [ -n \"\$(ls -A '$REMOTE_DIR' 2>/dev/null)\" ]; then rsync -a --delete '$REMOTE_DIR/' '$REMOTE_DIR.prev/'; echo BACKED_UP; else echo FIRST_DEPLOY; fi" 2>&1)" || true
+case "$BACKUP_OUT" in
+  *BACKED_UP*)    ok "已备份上一版到 $REMOTE_DIR.prev" ;;
+  *FIRST_DEPLOY*) ok "首次部署，暂无上一版可备份" ;;
+  *)              warn "备份上一版失败（继续发布）：$BACKUP_OUT" ;;
+esac
 
 log "上传 dist/ → $SSH_TARGET:$REMOTE_DIR/"
 rsync "${RSYNC_ARGS[@]}" "$REPO_ROOT/dist/" "$SSH_TARGET:$REMOTE_DIR/"
 # 远端权限修正：目录 755 / 文件 644，保证 caddy 用户可读
 remote "chmod -R u+rwX,go+rX '$REMOTE_DIR'"
-ok "上传完成（非首次部署时，上一版备份在 $REMOTE_DIR.prev）"
+ok "上传完成"
 
 # ── 4) 线上校验 ─────────────────────────────────────────────────
 # 首次 HTTPS 部署会触发 Let's Encrypt 签发证书，先做一次长超时预热，避免校验误判

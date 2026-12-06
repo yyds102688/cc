@@ -90,7 +90,14 @@ rsync "${RSYNC_ARGS[@]}" \
   "$SSH_TARGET:/tmp/lanqi-deploy/"
 ok "上传完成"
 
-BOOTSTRAP_CMD="env DOMAIN='$DOMAIN' TARGET_DIR='$REMOTE_DIR' DEPLOY_USER='$VPS_USER' bash /tmp/lanqi-deploy/bootstrap-vps.sh"
+# 域名模式下：如果 VPS_HOST 本身是 IP，就在 Caddy 里把它 308 到正式域名
+PUBLIC_IP=""
+case "$VPS_HOST" in
+  *[!0-9.]*) ;;
+  *) PUBLIC_IP="$VPS_HOST" ;;
+esac
+
+BOOTSTRAP_CMD="env DOMAIN='$DOMAIN' TARGET_DIR='$REMOTE_DIR' DEPLOY_USER='$VPS_USER' PUBLIC_IP='$PUBLIC_IP' bash /tmp/lanqi-deploy/bootstrap-vps.sh"
 if [[ -n "${SUDO_PASS:-}" ]]; then
   log "在服务器上执行初始化（sudo -S 非交互，用 SUDO_PASS）"
   printf '%s\n' "$SUDO_PASS" | ssh "${SSH_OPTS[@]}" "$SSH_TARGET" "sudo -S -p '' $BOOTSTRAP_CMD"

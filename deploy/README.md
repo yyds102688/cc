@@ -128,6 +128,7 @@ ssh -p <PORT> <USER>@<HOST> \
 | 访问返回 403 | 目录权限不是 755 / 文件不可读，检查 `--chmod=D755,F644` 是否生效 |
 | 页面 404 但文件存在 | `deploy.env` 的 `REMOTE_DIR` 与 Caddyfile 的 `root` 不一致，重跑 `setup-vps.sh` |
 | 中文域名/自定义端口 | `DOMAIN` 只填主机名（不含协议与路径）；端口默认 22 |
+| 用旧 IP 访问 | 域名模式下会 308 跳转到 `https://<域名>{uri}`；仅当 `VPS_HOST` 是 IP 时自动追加该跳转 |
 | 裸域和 `www` 都要能访问 | 两个域名都要有 A/CNAME 记录指向 VPS，再把 Caddyfile 站点块写成 `example.com, www.example.com { ... }`；只配一个就写两个域名会导致另一个签发证书失败 |
 | 服务器装 Caddy 慢 | 国内 VPS 访问 cloudsmith 可能慢；可改用系统源 `apt-get install -y caddy` |
 

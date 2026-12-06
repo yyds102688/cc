@@ -22,6 +22,8 @@ __SITE_ADDRESS__ {
 		X-Frame-Options SAMEORIGIN
 		Referrer-Policy strict-origin-when-cross-origin
 		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		# 仅 HTTPS 生效；IP 模式（纯 HTTP）下浏览器按 RFC 6797 忽略该头
+		Strict-Transport-Security "max-age=31536000"
 	}
 
 	# 自定义 404：存在 /404.html 时返回真实 404 状态码，而不是 200

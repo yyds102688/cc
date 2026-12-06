@@ -13,7 +13,7 @@
 - `AGENTS.md`、`README.md`、`docs/PLAN.md`、OpenSpec 变更已归档，主规格已合并到 `openspec/specs/`。
 - 占位视觉：本地 SVG 产品示意图、文字 Logo、1200×630 OG 图。
 
-已部署：现有 VPS + Caddy，公网地址 **http://78.18.1.243/**（IP 模式 HTTP，无域名/HTTPS）。尚未完成：Git 远端推送、正式域名/备案/CDN。
+已部署：现有 VPS + Caddy，公网地址 **https://velmov.com/**（Let's Encrypt 自动 HTTPS；DNS 在 Cloudflare）。尚未完成：Git 远端推送、CDN。
 
 ## 2. 客户资料中的冲突与处理
 
@@ -98,7 +98,7 @@
 - [x] 全部公开路由、404、robots.txt、llms.txt、sitemap 均可访问（本地静态预览）
 - [x] 2012/2013 口径统一、无「行业第一」、产品参数与资料一致
 - [x] GEO 五维体检 80/100（B 级），P0/P1/P2=0，八项自检通过
-- [x] 公网链接可访问：http://78.18.1.243/；8 条路由、404、sitemap、robots、llms 线上验证通过
+- [x] 公网链接可访问：https://velmov.com/；8 条路由、404、sitemap、robots、llms 线上验证通过
 - [x] 线上 GEO 复核：79/100（B），P0/P1=0，仅 P2 TTFB 网络层限制
 - [ ] Git 远端仓库（当前仅本地提交）
 - [ ] 正式域名 / HTTPS / ICP 备案 / CDN（待客户提供）

@@ -14,7 +14,7 @@
 | SEO 基础设施（canonical / OG / JSON-LD / sitemap） | ✅ 已逐页接入 |
 | robots.txt / llms.txt / 404 noindex | ✅ 已实现 |
 | GEO 五维体检 | ✅ 本地 80/100（B 级）；线上 79/100（B 级），P0/P1=0 |
-| 公网部署链接 | ✅ http://78.18.1.243/（现有 VPS + Caddy，IP 模式 HTTP） |
+| 公网部署链接 | ✅ https://velmov.com/（VPS + Caddy，Let's Encrypt 自动 HTTPS） |
 | OpenSpec 规格与变更 | ✅ 已归档，主规格已合并 |
 | AGENTS.md / README / 交付说明 | ✅ 已编写 |
 
@@ -58,10 +58,10 @@ npm run check:site
 
 ### 当前线上
 
-- 地址：**http://78.18.1.243/**
-- 形态：现有 VPS + Caddy 静态托管，IP 模式（HTTP，无域名/HTTPS）
+- 地址：**https://velmov.com/**
+- 形态：现有 VPS + Caddy 静态托管，Let's Encrypt 自动 HTTPS，HTTP 自动 301/308 到 HTTPS
 - 发布命令：`bash deploy/deploy.sh`
-- 已知限制：VPS 父目录不允许创建 `lanqi.prev`，脚本会告警并跳过备份；当前依赖 Git + 可重建静态产物回滚。
+- 回滚：`setup-vps.sh` 会创建 `/var/www/lanqi.prev` 备份目录，每次发布自动同步上一版
 
 ### 部署到 VPS（Caddy + rsync，已备好脚本）
 
@@ -157,11 +157,11 @@ scripts/            # 可复现资产生成（OG 图等）
 
 ### 线上复核（当前交付地址）
 
-- 地址：`http://78.18.1.243/`（VPS + Caddy，IP 模式 HTTP）
+- 地址：`https://velmov.com/`（VPS + Caddy，Let's Encrypt 自动 HTTPS）
 - 综合 **79/100（B 级）**；P0=0、P1=0、P2=1
 - 抓取接入 96、RAG 切块 81、内容可引用度 69、实体图谱 62、多 AI 平台适配 84
 - 八项快速自检：7 项通过、1 项告警（TTFB P50 245.8ms）
-- 剩余 P2：TTFB 受公网 RTT 影响；VPS 本机 TTFB 约 0.5ms，当前无域名/CDN，应用层无法继续压低。建议后续绑定域名并接入 CDN。
+- 剩余 P2：TTFB 受公网 RTT 影响；VPS 本机 TTFB 约 0.5ms，应用层无法继续压低。域名已绑定 `https://velmov.com/`，如需继续优化可接入 CDN。
 - 报告：[Markdown](docs/geo/GEO-AUDIT-LIVE-2026-12-06.md) · [HTML](docs/geo/GEO-AUDIT-LIVE-2026-12-06.html)
 
 ### 本地基线
