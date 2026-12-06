@@ -6,7 +6,7 @@ import Logo from './Logo.astro';
 
 const pathname = Astro.url.pathname;
 const isActive = (href: string) =>
-  href.startsWith('/#') ? pathname === '/' : pathname === href || pathname.startsWith(href);
+  href.startsWith('/#') ? false : pathname === href || pathname.startsWith(href);
 ---
 
 <div class="topbar">
@@ -212,6 +212,14 @@ const isActive = (href: string) =>
     font-size: 0.84rem;
   }
 
+  .site-nav .site-nav__cta {
+    color: #fff;
+  }
+
+  .site-nav .site-nav__cta:hover {
+    color: #fff;
+  }
+
   .nav-toggle {
     display: none;
     align-items: center;
@@ -279,6 +287,10 @@ const isActive = (href: string) =>
       display: block;
       padding: 0.65rem 0.25rem;
       font-size: 1rem;
+    }
+
+    .site-nav a[aria-current='page']::after {
+      display: none;
     }
 
     .site-nav .site-nav__cta {

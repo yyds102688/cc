@@ -99,8 +99,13 @@ fi
 log "创建远端目录 $REMOTE_DIR"
 remote "mkdir -p '$REMOTE_DIR'"
 
-# 保留上一版，便于服务器侧快速回滚
-remote "if [ -d '$REMOTE_DIR' ] && [ -n \"\$(ls -A '$REMOTE_DIR' 2>/dev/null)\" ]; then rm -rf '$REMOTE_DIR.prev'; cp -a '$REMOTE_DIR' '$REMOTE_DIR.prev'; fi"
+# 保留上一版，便于服务器侧快速回滚。
+# 部分 VPS 的 /var/www 父目录不允许部署用户创建兄弟目录，此时备份失败不应阻断发布。
+if remote "if [ -d '$REMOTE_DIR' ] && [ -n \"\$(ls -A '$REMOTE_DIR' 2>/dev/null)\" ]; then rm -rf '$REMOTE_DIR.prev' 2>/dev/null || true; cp -a '$REMOTE_DIR' '$REMOTE_DIR.prev'; fi"; then
+  ok "已备份上一版到 $REMOTE_DIR.prev"
+else
+  warn "无法创建 $REMOTE_DIR.prev（父目录无写权限），跳过备份并继续部署"
+fi
 
 log "上传 dist/ → $SSH_TARGET:$REMOTE_DIR/"
 rsync "${RSYNC_ARGS[@]}" "$REPO_ROOT/dist/" "$SSH_TARGET:$REMOTE_DIR/"

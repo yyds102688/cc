@@ -1,6 +1,6 @@
 # 澜启流体官网 · 交付方案
 
-> 版本：v1.0｜日期：2026-12-06｜状态：P1–P3 页面/SEO/质量验证与 P5 文档完成；P4 公网部署暂缓
+> 版本：v1.1｜日期：2026-12-06｜状态：P1–P5 完成；已部署到现有 VPS（http://78.18.1.243/）
 
 ## 0. 一句话方案
 
@@ -171,12 +171,14 @@ ssh -T -n -o StrictHostKeyChecking=accept-new \
 - 关键限制：随机临时域名、SSH 会话断开即失效、本机休眠/断网即挂；只能作为今天演示，不能作为长期官网。
 - **当前注意**：调研时 `dist/` 只有首页，`/products/`、`/about/`、`/contact/`、`robots.txt`、`llms.txt` 仍为 404；完整页面构建后需用当天公网地址重建并复验全部路由。正式链接不能指向 `.example`。
 
-### 7.3 当前采用：自管 VPS（Caddy + rsync）
+### 7.3 当前采用：现有 VPS（Caddy + rsync，IP 模式）
 
-- 用户已确认有可用 VPS 与域名，按此路径上线：本地构建 `dist/`，rsync 上传，Caddy 提供静态服务并自动申请 Let's Encrypt 证书。
-- 服务器不装 Node、不跑构建，回滚 = 换回 `/var/www/lanqi.prev`；运维面仅系统更新 + 证书自动续期。
-- 脚本与手册：`deploy/deploy.sh`（日常发布）、`deploy/setup-vps.sh`（一次性初始化）、`deploy/README.md`。
+- 已上线：**http://78.18.1.243/**。VPS 上仅运行 Caddy 静态文件服务，不安装 Node、不跑构建。
+- 当前是裸 IP 模式：只监听 HTTP 80，无域名、无 TLS、无 CDN；443 未开放。
+- 发布：`bash deploy/deploy.sh`，本地构建时注入 `SITE_URL`，rsync 上传到 `/var/www/lanqi`，并校验全部路由、404、sitemap、robots、llms。
+- 服务器 `/var/www` 父目录不允许部署用户创建 `lanqi.prev`，脚本已改为告警并跳过备份；回滚依赖 Git + 可重建静态产物。
 - 凭据放 `deploy/deploy.env`（已 gitignore），域名/SSH 不入库。
+- 后续：客户提供域名后切换 HTTPS + 域名；可选 CDN 改善公网 TTFB。
 
 ### 7.4 不采用
 
@@ -193,7 +195,7 @@ ssh -T -n -o StrictHostKeyChecking=accept-new \
 | P1 页面 | 产品列表、3 详情、关于、联系、404；真实路由与当前页高亮 | 8 个 HTML 页面 | ✅ 已完成 |
 | P2 SEO | 逐页 metadata、Product/Breadcrumb/FAQ/ItemList JSON-LD、robots、llms、sitemap lastmod | 可抓取、可引用的页面 | ✅ 已完成 |
 | P3 验证 | check/build、站内链接、Lighthouse、四档视口、无 JS、内容审计 | 验收记录 | ✅ 已完成 |
-| P4 部署 | `SITE_URL` 构建、静态托管/临时隧道、线上回归 | 公网链接 | ⏸ 暂缓（部署变更） |
+| P4 部署 | `SITE_URL` 构建、VPS/Caddy 上传、线上回归 | 公网链接 http://78.18.1.243/ | ✅ 已完成 |
 | P5 交付 | README、交付说明、GEO 报告、Git 提交、OpenSpec 归档 | 仓库 + 文档 | ✅ 已完成（远端推送待配置） |
 
 ## 9. 验收结果
@@ -207,7 +209,8 @@ ssh -T -n -o StrictHostKeyChecking=accept-new \
 - [x] Lighthouse 首页与产品详情：Performance 100 / Accessibility 100 / Best Practices 100 / SEO 100。
 - [x] `npm run check:site`：8 个 HTML 页面，0 errors / 0 warnings。
 - [x] GEO 五维体检：80/100（B 级），P0/P1/P2 = 0，八项快速自检全部通过。
-- [ ] 公网链接 HTTPS 可访问；404 与 sitemap 线上验证（P4 暂缓）。
+- [x] 公网链接可访问（HTTP）：8 条路由、404、sitemap、robots、llms 均已线上验证。
+- [ ] 域名 + HTTPS + CDN（当前为裸 IP HTTP，长期形态待客户提供域名）。
 - [ ] Git 远端仓库可访问（当前仅本地提交）。
 
 ## 10. GEO 审计结果
@@ -223,8 +226,10 @@ ssh -T -n -o StrictHostKeyChecking=accept-new \
 
 - 11/11 爬虫放行；7/7 页面预渲染；7/7 sitemap 带 `lastmod`；真实 404、无 soft-404、无移动吞内页。
 - 已修复：实体矛盾、产品级直答/FAQ、内容更新时间、E-E-A-T 信任信号、颜色对比度、Logo 可访问名称。
-- 报告：[`docs/geo/GEO-AUDIT-2026-12-06.md`](geo/GEO-AUDIT-2026-12-06.md) / [HTML](geo/GEO-AUDIT-2026-12-06.html)。
-- 部署后需用真实域名重建并复测；补充官方 `sameAs`、证书编号与第三方权威引用可继续提升。
+- 本地基线报告：[`docs/geo/GEO-AUDIT-2026-12-06.md`](geo/GEO-AUDIT-2026-12-06.md) / [HTML](geo/GEO-AUDIT-2026-12-06.html)。
+- 线上复核（http://78.18.1.243/）：**79/100（B）**，P0=0、P1=0、P2=1；唯一 P2 为 TTFB P50 245.8ms。
+- VPS 本机 TTFB 约 0.5ms，确认瓶颈为公网 RTT；当前裸 IP、无域名/CDN，应用层无法继续压低。线上报告：[`docs/geo/GEO-AUDIT-LIVE-2026-12-06.md`](geo/GEO-AUDIT-LIVE-2026-12-06.md)。
+- 后续绑定域名/CDN 后可复测；补充官方 `sameAs`、证书编号与第三方权威引用可继续提升。
 
 ## 11. 风险与待确认
 
@@ -238,9 +243,9 @@ ssh -T -n -o StrictHostKeyChecking=accept-new \
 
 ## 12. 下一步
 
-1. 提供托管账号或临时演示通道，执行 P4 部署与线上回归。
-2. 配置 Git 远端并推送。
-3. 用真实域名重建 `SITE_URL`，重新运行 GEO 审计并导出最终报告。
-4. 客户确认 2012/2013 口径、行业第一表述与素材清单。
+1. 客户确认 2012/2013 口径、行业第一表述与素材清单。
+2. 提供正式域名、DNS 与备案信息，切换 HTTPS + 域名并复测。
+3. 配置 Git 远端并推送。
+4. 可选：接入 CDN/边缘缓存，将公网 TTFB 从 245.8ms 压到 200ms 以内。
 
 > 完整规格见 `openspec/changes/archive/`；协作约定见 `AGENTS.md`。

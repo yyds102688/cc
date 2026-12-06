@@ -123,16 +123,18 @@ SITE_URL=https://<real-domain> npm run build
 ## 9. OpenSpec 工作流
 
 - 已初始化：`openspec/config.yaml`（spec-driven，zh-CN）、`.agents/skills/openspec-*`。
-- 已完成变更：`openspec/changes/archive/2026-12-06-add-lanqi-fluid-website/`；主规格已合并到 `openspec/specs/`。
-- 规格能力域：`site-shell`、`product-catalog`、`company-profile`、`contact-inquiry`、`seo-ai-discovery`。
+- 已完成变更：`openspec/changes/archive/2026-12-06-add-lanqi-fluid-website/`、`openspec/changes/archive/2026-12-06-fix-ui-and-production-rollout/`；主规格已合并到 `openspec/specs/`。
+- 规格能力域：`site-shell`、`product-catalog`、`company-profile`、`contact-inquiry`、`seo-ai-discovery`、`production-delivery`。
 - 改行为前先读对应主规格；需求变化走新的 change，不要直接改 `openspec/specs/`。
 - 新变更流程：proposal → specs → design → tasks → apply → validate → archive。
 - 提交前执行 `npx openspec validate --all --strict`，并确认变更任务状态与代码一致。
 
 ## 10. 部署
 
+- 当前线上：`http://78.18.1.243/`（现有 VPS + Caddy，IP 模式 HTTP，无域名/HTTPS）。
 - 站点是纯静态：`npm run build` 生成 `dist/`，可部署到 Cloudflare Pages / Netlify / Vercel / 任意静态托管。
 - 自管 VPS 方案：Caddy 静态服务 + rsync 上传，脚本在 `deploy/`，手册见 `deploy/README.md`。`deploy/deploy.env`（域名、SSH、密钥路径）已 gitignore，禁止提交。
+- 发布：`bash deploy/deploy.sh`。若无法创建 `/var/www/lanqi.prev`，脚本会告警并继续；回滚依赖 Git + 可重建产物。
 - 部署时设置 `SITE_URL` 为真实公网地址；验证首页、三个产品页、sitemap、robots、llms.txt、404。
 - 没有正式账号/域名时，可用 localhost.run SSH 反向隧道作为当天演示链接（已实测 200）；临时链接会失效，不能当作长期官网。详见 `docs/research/deployment.md`。
 - 不要在代码或文档中写入真实密钥；部署凭据只放在平台环境变量或本地未提交配置中。

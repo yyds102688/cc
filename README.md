@@ -13,8 +13,8 @@
 | 产品列表、3 个产品详情、关于、联系、404 | ✅ 已实现（8 个 HTML 页面） |
 | SEO 基础设施（canonical / OG / JSON-LD / sitemap） | ✅ 已逐页接入 |
 | robots.txt / llms.txt / 404 noindex | ✅ 已实现 |
-| GEO 五维体检 | ✅ 80/100（B 级），P0/P1/P2 = 0 |
-| 公网部署链接 | 🚧 按需求暂缓，P4 部署变更待执行 |
+| GEO 五维体检 | ✅ 本地 80/100（B 级）；线上 79/100（B 级），P0/P1=0 |
+| 公网部署链接 | ✅ http://78.18.1.243/（现有 VPS + Caddy，IP 模式 HTTP） |
 | OpenSpec 规格与变更 | ✅ 已归档，主规格已合并 |
 | AGENTS.md / README / 交付说明 | ✅ 已编写 |
 
@@ -55,6 +55,13 @@ npm run check:site
 ## 构建与部署
 
 站点是纯静态产物，`npm run build` 生成 `dist/`，可部署到 Cloudflare Pages、Netlify、Vercel、VPS 或任意静态托管。
+
+### 当前线上
+
+- 地址：**http://78.18.1.243/**
+- 形态：现有 VPS + Caddy 静态托管，IP 模式（HTTP，无域名/HTTPS）
+- 发布命令：`bash deploy/deploy.sh`
+- 已知限制：VPS 父目录不允许创建 `lanqi.prev`，脚本会告警并跳过备份；当前依赖 Git + 可重建静态产物回滚。
 
 ### 部署到 VPS（Caddy + rsync，已备好脚本）
 
@@ -148,14 +155,21 @@ scripts/            # 可复现资产生成（OG 图等）
 
 ## GEO 审计（dsh-plugin-geo-audit）
 
-本地静态预览地址 `http://127.0.0.1:4322/` 完成五维 GEO 体检：
+### 线上复核（当前交付地址）
 
-- 综合 **80/100（B 级）**；P0 / P1 / P2 均为 0
-- 抓取接入 99、RAG 切块 81、内容可引用度 69、实体图谱 62、多 AI 平台适配 84
-- 八项快速自检全部通过：11/11 爬虫放行、7/7 预渲染、7/7 sitemap 带 `lastmod`、真实 404、无移动吞内页
-- 已落地：sitemap lastmod、消除实体矛盾、产品级直答与 FAQ、内容更新日期、Organization 信任信号、颜色对比度修复
+- 地址：`http://78.18.1.243/`（VPS + Caddy，IP 模式 HTTP）
+- 综合 **79/100（B 级）**；P0=0、P1=0、P2=1
+- 抓取接入 96、RAG 切块 81、内容可引用度 69、实体图谱 62、多 AI 平台适配 84
+- 八项快速自检：7 项通过、1 项告警（TTFB P50 245.8ms）
+- 剩余 P2：TTFB 受公网 RTT 影响；VPS 本机 TTFB 约 0.5ms，当前无域名/CDN，应用层无法继续压低。建议后续绑定域名并接入 CDN。
+- 报告：[Markdown](docs/geo/GEO-AUDIT-LIVE-2026-12-06.md) · [HTML](docs/geo/GEO-AUDIT-LIVE-2026-12-06.html)
 
-报告：[Markdown](docs/geo/GEO-AUDIT-2026-12-06.md) · [HTML 可视化](docs/geo/GEO-AUDIT-2026-12-06.html)。正式公网部署后需用真实域名重新构建并复测。
+### 本地基线
+
+- 地址：`http://127.0.0.1:4322/`，综合 **80/100（B 级）**，P0/P1/P2=0。
+- 报告：[Markdown](docs/geo/GEO-AUDIT-2026-12-06.md) · [HTML](docs/geo/GEO-AUDIT-2026-12-06.html)
+
+已落地：sitemap lastmod、消除实体矛盾、产品级直答与 FAQ、内容更新日期、Organization 信任信号、颜色对比度与导航状态修复。
 
 ## OpenSpec
 
@@ -164,7 +178,7 @@ npx openspec list --specs
 npx openspec validate --all --strict
 ```
 
-变更已归档到 `openspec/changes/archive/2026-12-06-add-lanqi-fluid-website/`，能力规格已合并到 `openspec/specs/`。后续新需求走新的 change。
+变更已归档到 `openspec/changes/archive/`（首版站点、UI/部署修复两个变更），能力规格已合并到 `openspec/specs/`。后续新需求走新的 change。
 
 ## 使用的 AI 工具与协作方式
 
@@ -184,7 +198,8 @@ AI 生成的内容均以客户资料为准；发现资料冲突时不自行编�
 - [`docs/research/seo-aeo.md`](docs/research/seo-aeo.md)：SEO / AEO 调研
 - [`docs/research/deployment.md`](docs/research/deployment.md)：部署路径验证
 - [`docs/GEO-AUDIT.md`](docs/GEO-AUDIT.md)：GEO 体检结论与整改记录
-- [`docs/geo/GEO-AUDIT-2026-12-06.md`](docs/geo/GEO-AUDIT-2026-12-06.md)：GEO 五维体检报告
-- [`docs/geo/GEO-AUDIT-2026-12-06.html`](docs/geo/GEO-AUDIT-2026-12-06.html)：GEO 可视化报告
+- [`docs/geo/GEO-AUDIT-LIVE-2026-12-06.md`](docs/geo/GEO-AUDIT-LIVE-2026-12-06.md)：线上 GEO 报告
+- [`docs/geo/GEO-AUDIT-LIVE-2026-12-06.html`](docs/geo/GEO-AUDIT-LIVE-2026-12-06.html)：线上 GEO 可视化报告
+- [`docs/geo/GEO-AUDIT-2026-12-06.md`](docs/geo/GEO-AUDIT-2026-12-06.md)：本地基线 GEO 报告
 - [`openspec/specs/`](openspec/specs/)：已归档的能力规格
 - [`openspec/changes/archive/2026-12-06-add-lanqi-fluid-website/`](openspec/changes/archive/2026-12-06-add-lanqi-fluid-website/)：本次变更的提案、设计与任务

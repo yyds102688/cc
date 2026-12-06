@@ -1,10 +1,27 @@
 # GEO 五维体检记录
 
 > 工具：`dsh-plugin-geo-audit`（`geo_audit_site` / `geo_audit_page` / `geo_audit_fixpack` / `geo_audit_export`）
-> 测试地址：`http://127.0.0.1:4322/`（本地静态构建预览；正式公网部署后需用真实域名复测）
-> 审计 ID：`geo-mxba5b30-2o9f`｜日期：2026-12-06
+> 线上地址：`http://78.18.1.243/`（现有 VPS + Caddy，IP 模式 HTTP）
+> 线上审计 ID：`geo-mxbaltpf-oc5g`｜日期：2026-12-06
+> 本地基线：`http://127.0.0.1:4322/`，审计 ID `geo-mxba5b30-2o9f`
 
-## 结论
+## 线上复核结论（当前交付）
+
+| 指标 | 结果 |
+|---|---|
+| 综合评分 | **79 / 100（B 级）** |
+| P0 致命 | 0 |
+| P1 重要 | 0 |
+| P2 优化 | 1（TTFB P50 245.8ms） |
+| 八项快速自检 | 7 通过 / 1 告警 |
+| 采信度 | high（保序内页 3/3，重试 0） |
+
+- 线上抓取接入 96、RAG 切块 81、可引用度 69、实体图谱 62、多平台适配 84。
+- 11/11 爬虫放行、7/7 预渲染、7/7 sitemap 带 `lastmod`、真实 404、无移动吞内页。
+- 剩余 P2：TTFB P50 245.8ms（理想 ≤200ms）。VPS 本机 `curl` TTFB 约 0.5ms，说明 Caddy/静态文件无瓶颈，耗时来自公网 RTT；当前裸 IP、无域名/CDN，应用层无法继续压低。需要绑定域名后接 CDN/边缘缓存，或迁移到更近的区域。
+- 线上报告：[Markdown](geo/GEO-AUDIT-LIVE-2026-12-06.md) / [HTML](geo/GEO-AUDIT-LIVE-2026-12-06.html)。
+
+## 本地基线结论
 
 | 指标 | 结果 |
 |---|---|
@@ -53,7 +70,7 @@
 
 ## 报告文件
 
-- [GEO-AUDIT-2026-12-06.md](geo/GEO-AUDIT-2026-12-06.md)
-- [GEO-AUDIT-2026-12-06.html](geo/GEO-AUDIT-2026-12-06.html)（带五维雷达图的可视化报告）
+- 线上：[GEO-AUDIT-LIVE-2026-12-06.md](geo/GEO-AUDIT-LIVE-2026-12-06.md) / [HTML](geo/GEO-AUDIT-LIVE-2026-12-06.html)
+- 本地基线：[GEO-AUDIT-2026-12-06.md](geo/GEO-AUDIT-2026-12-06.md) / [HTML](geo/GEO-AUDIT-2026-12-06.html)
 
-> 说明：报告中的 `127.0.0.1` 是本地验收地址，不代表最终公网域名；测试结论只覆盖本地静态构建产物。
+> 说明：线上地址为裸 IP + HTTP，无域名/HTTPS/CDN；这是当前 VPS 部署形态的限制，不是页面实现缺陷。
